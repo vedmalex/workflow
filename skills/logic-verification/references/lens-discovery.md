@@ -10,7 +10,7 @@ Lens Discovery is the structured process of identifying which properties, invari
 
 ---
 
-## 2. The 10-Step Discovery Sequence (§18.2)
+## 2. The 10-Step Discovery Sequence
 
 1. **Inventory**:
    Inspect the scope bounded by the request. Identify inputs/outputs, mutable state, persistent side effects, trust boundaries, actors, clocks, randomness, and error paths. Do not expand into an uncontrolled repository-wide audit.
@@ -21,15 +21,15 @@ Lens Discovery is the structured process of identifying which properties, invari
 4. **Perturbations**:
    Identify relevant environmental and input perturbations: $0 / 1 / \infty$, boundary values, duplicates, reordering, async concurrency, cancellation, partial failures, version upgrades.
 5. **Catalog Mapping**:
-   Map candidate properties against the 19 standard catalog lenses (§19).
+   Map candidate properties against the 19 standard catalog lenses in [lens-catalog.md](lens-catalog.md).
 6. **Catalog Gaps (`custom:<slug>`)**:
    If a significant domain aspect is not covered by the 19 catalog lenses, create a `custom:<slug>` card. Custom lenses MUST include a specific property question, perturbation, and verifiable oracle.
 7. **Pairwise Interactions**:
    For grounded lenses, examine pairs that share state, resources, or boundaries:
    - `replay × atomicity` (retries during partial failure)
    - `ownership × cache-consistency` (stale permissions after role revocation)
-   - `cancellation × resources` (worker cancellation leaking locks or listeners)
-   - `migration × compatibility` (mixed-version serialization)
+   - `progress × resources` (worker cancellation/shutdown leaking locks or listeners)
+   - `state-lifecycle × compatibility` (mixed-version serialization during rollout/upgrade)
 8. **Check Verifiability & Oracles**:
    Determine available mechanisms, tools, and oracles. If an independent oracle is missing, document as an open question; do not plan a verified check without an oracle.
 9. **Prioritization & Budget Reconciliation**:

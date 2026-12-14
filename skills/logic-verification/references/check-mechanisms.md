@@ -2,7 +2,7 @@
 
 This reference specifies the 14 operational verification mechanisms and standard stack tooling integrations.
 
-## 1. The 14 Check Mechanisms (§20)
+## 1. The 14 Check Mechanisms
 
 | Mechanism | Description & Operational Bounds | Typical Methods |
 |---|---|---|

@@ -47,8 +47,8 @@ Common failures:
 Minimum bar:
 
 - the real subject under test is exercised on a public behavior path;
-- there is a genuine `RED`-before` signal on that same path when feasible, preferably via a real kill-switch, regime knob, or old/new boundary;
-- there is a `GREEN`-after` signal on that same path;
+- there is a genuine `RED`-before signal on that same path when feasible, preferably via a real kill-switch, regime knob, or old/new boundary;
+- there is a `GREEN`-after signal on that same path;
 - the success signal and failure signal differ for the right reason;
 - each load-bearing claim has its own falsification attempt, negative case, or counterexample challenge.
 

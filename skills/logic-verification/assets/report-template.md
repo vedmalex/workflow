@@ -11,7 +11,7 @@
 
 | ID | Kind | Origin | Source | Statement | Observables | Oracle |
 |---|---|---|---|---|---|---|
-| C-01 | precondition | explicit | `path/to/spec:L10` | When eventId is repeated, debit happens at most once | return code, balance | unique idempotency key check |
+| C-01 | invariant | explicit | `path/to/spec:L10` | When eventId is repeated, debit happens at most once | return code, balance | unique idempotency key check |
 | C-02 | invariant | derived | `path/to/code:L45` | Parent state inactive implies all child regions inactive | active regions list | state hierarchy query |
 
 *Origins: `explicit` (spec/doc), `derived` (code intent/tests), `assumed` (unconfirmed assumption; cannot claim confirmed violation without independent basis).*

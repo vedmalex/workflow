@@ -5,7 +5,7 @@ description: Optimize code for speed, memory, and energy/power efficiency using 
 
 # Performance optimization
 
-Seek step-change improvements by redesigning data and work, not only polishing instructions. Rust is the primary context; translate the principles to the target language and runtime. Treat 10× as an ambitious hypothesis, not a promised result or a reason to misreport a smaller gain. Preserve the requested behavior and constraints.
+Seek step-change improvements by redesigning data and work so the machine never burns avoidable cycles or energy — not only polishing instructions. Apply the principles idiomatically to the target language and runtime (Rust, C/C++, Go, TS/JS, Python, etc.). Use **10×** as an ambitious hypothesis to push for architectural elimination of wasted work, never as a promised result or a reason to misreport a smaller gain. Preserve the requested behavior and constraints.
 
 ## Establish the target
 

@@ -59,6 +59,6 @@ Test Run Outcome:
 All 14 unit tests PASSED.
 Classification: SURVIVED.
 Root Cause: Existing tests only tested valid Admin paths; no test asserted unauthorized rejection!
-Uncovered Contract: C-04 (Non-admin callers cannot execute refunds).
+Uncovered Contract: C-04 (Only Admin or Manager callers can execute refunds).
 Fix Direction: Add unit test asserting UnauthorizedException for Role.User.
 ```

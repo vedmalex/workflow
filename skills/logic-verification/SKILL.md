@@ -37,16 +37,7 @@ MODE:      review | fix                                           (default: revi
 
 ## 2. Routing & Depth Budgets
 
-DBC is always active. When `METHODS=AUTO`, pick base methods from `TASK` and add signal-triggered methods (see [routing.md](references/routing.md) and [lens-discovery.md](references/lens-discovery.md)):
-
-| TASK | Base Methods | Typical Signals |
-|---|---|---|
-| `feature` | `DBC`, `PROP` | state/lifecycle → `STATE`; auth/input → `STRIDE`; external deps → `FMEA` |
-| `spec` | `DBC`, `STATE` | control loops → `STPA`; trust boundaries → `STRIDE` |
-| `bugfix` | `DBC`, `DIFF` | regression/root cause → `FTA`, `PROP` |
-| `refactor` | `DBC`, `DIFF` | behavioral equivalence → `PROP`, `STATE` |
-| `tests` | `DBC`, `MUT` | weak assertions → `PROP` |
-| `incident` | `DBC`, `FTA` | failure cascades → `FMEA`, `STPA`, `STATE` |
+DBC is always active. When `METHODS=AUTO`, select base and signal-triggered methods using the single authoritative routing table in [routing.md](references/routing.md) (and [lens-discovery.md](references/lens-discovery.md)).
 
 **Budgets by `DEPTH`:**
 - `quick`: `DBC` + ≤1 method, ≤2 lenses, ≤1 pairwise interaction.
@@ -66,7 +57,7 @@ Lazy-load ONLY the references needed for active methods:
 3. **Formulate & Execute Checks:** Assert against contracts (not implementation copies). Trace feasibility from entry points. If permitted (`DEPTH != quick` and `DISCOVERY != only`), run minimal reproducible tests, shrink counterexamples, and log command, exit code, and observation.
 4. **Verify & Classify Findings:** Classify each finding as `confirmed`, `hypothesis`, or `rejected`.
 5. **Fix & Re-Verify (`MODE=fix` only):** Apply minimal root-cause patch and re-run verification checks.
-6. **Report:** Emit Markdown report using [report-template.md](assets/report-template.md).
+6. **Report:** For `DEPTH=quick`, emit a compact summary (verdict, key contracts/evidence, and explicit limitations). For `DEPTH=standard` / `deep`, emit the full Markdown report using [report-template.md](assets/report-template.md).
 
 ---
 

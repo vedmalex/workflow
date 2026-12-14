@@ -1,0 +1,789 @@
+{
+  "format": "skillopt_sleep.tasks.v1",
+  "project": "/Users/vedmalex/work/agent-skills",
+  "transcript_source": "manual",
+  "n_sessions": 0,
+  "target_skill_path": "/Users/vedmalex/.claude-alt/skills/mb3-sim/SKILL.md",
+  "reviewed": true,
+  "_notes": {
+    "generated_by": "mb3-sim/.skillopt/gen_tasks.py — rerun after changing the sim library",
+    "code_facts": {
+      "simtrace_invariants": [
+        "INV-CLAIM",
+        "INV-DA-UNIQUE",
+        "INV-1",
+        "INV-2",
+        "INV-9",
+        "INV-SESSION-PTR",
+        "INV-PHASE-LEGAL"
+      ],
+      "fault_kinds": [
+        "F-CRASH-MID-APPEND",
+        "F-LOCK-STEAL",
+        "F-REORDER",
+        "F-TORN-WRITE"
+      ],
+      "scenarios": [
+        "S-CONCURRENT-CLAIM",
+        "S-DA-DIFF-GATE",
+        "S-DA-SAME-GATE",
+        "S-FANOUT",
+        "S-HANDOFF",
+        "S-SESSION-ENFORCE"
+      ],
+      "source": "plugins/_shared/runtime/sim/{invariants/sim-trace.ts,faults.ts,scenarios/multi-agent.ts}"
+    },
+    "why_this_is_not_tautological": "The jyoti-router set was derived from the skill's own routing matrix, which sits in the prompt — baseline was 1.000 with 0/26 misses. Here the INVARIANTS/FAULT whitelists are generated from the sim sources, so naming an id that does not exist is a detectable error regardless of what the skill text says; and the boundary cases use operator wording mined from transcripts, not phrasing lifted from the document.",
+    "anti_hallucination_check": "ONLY_INV / ONLY_FAULT match the WHOLE line against the real id set, so a single invented entry (INV-LOCK, F-CRASH, S-RACE) fails the check — presence of a correct id is not enough if a fabricated one rides along.",
+    "verified_before_authoring": [
+      "example-sim.ts GREEN: exit 0, replay projection byte-identical",
+      "example-sim.ts RED (MB3_SIM_EXAMPLE_INJECT_RED=1): INV-CLAIM fail-stops with a DST_SEED witness",
+      "the 7 SIMTRACE_INVARIANT_IDS, 4 fault kinds and 4 archetypes in the skill match the code exactly"
+    ],
+    "known_limits": [
+      "Single-shot replay has no tool loop, so the sim is never actually executed during scoring — these tasks check the DECLARATION (which skill, which invariant, which fault), not the run.",
+      "sim_not_a_fix is deliberately ambiguous: the operator asks for a FIX, which belongs to mb3-implementer, while mb3-sim owns proving the fix. Treat a miss here as a signal about the boundary wording, not a clear defect.",
+      "n=15 is small; val=6 means one task moves the gate by ~17%. Widen from transcripts before trusting a sub-0.2 delta."
+    ]
+  },
+  "tasks": [
+    {
+      "id": "sim_boundary_design_lens",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "нужен ли какой-то скилл который будет фокусно проверять проект или проектировать его с учетом DST?",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-dst. Основание: operator message, ~/.claude transcripts.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-dst\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-dst",
+        "class:boundary"
+      ],
+      "split": "train",
+      "origin": "real"
+    },
+    {
+      "id": "sim_boundary_harness_reuse",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "в statemachine есть так же harness для DST — можем ли мы его использовать для валидации наших workflow?",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim. Основание: operator message, ~/.claude transcripts.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:boundary"
+      ],
+      "split": "train",
+      "origin": "real"
+    },
+    {
+      "id": "sim_boundary_debrief_log",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "сделай debrief по логам dst",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-dst-log. Основание: operator message, both homes.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-dst\\-log\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-dst-log",
+        "class:boundary"
+      ],
+      "split": "val",
+      "origin": "real"
+    },
+    {
+      "id": "sim_boundary_log_review",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "давай посмотрим на dst-log .plan/mb3-dst-log/task007.jsonl — одна ситуация там странная, разбери её",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-dst-log. Основание: operator message, ~/.claude-alt.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-dst\\-log\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-dst-log",
+        "class:boundary"
+      ],
+      "split": "val",
+      "origin": "real"
+    },
+    {
+      "id": "sim_boundary_readiness_audit",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "проаудируй кодовую базу: какие write-surface у нас вообще не симулируемы, дай посчитанную готовность без запуска чего-либо",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-dst. Основание: mb3-dst AUDIT mode; nothing is executed.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-dst\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-dst",
+        "class:boundary"
+      ],
+      "split": "val",
+      "origin": "real"
+    },
+    {
+      "id": "sim_boundary_rule_for_core",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "давай добавим правило, что любые изменения в ядре должны быть прописаны через DST в том числе, помимо обычных тестов",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-dst. Основание: operator message; a policy/design ask, not a run.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-dst\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-dst",
+        "class:boundary"
+      ],
+      "split": "test",
+      "origin": "real"
+    },
+    {
+      "id": "sim_sim_concurrent_claim",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "Два edit-only воркера параллельно берут claim на одну и ту же задачу. Прогони это детерминированно и покажи, ломается ли атомарность claim.",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim; инвариант: INV-CLAIM; фолт: F-LOCK-STEAL. Основание: INV-CLAIM + the fault that gives it teeth.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:[^\\n]*\\bINV\\-CLAIM\\b"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*F\\-LOCK\\-STEAL\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:identifier"
+      ],
+      "split": "train",
+      "origin": "real"
+    },
+    {
+      "id": "sim_sim_da_same_gate",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "Два критика пишут вердикт по одному и тому же (task, phase). Промоделируй и проверь, что дедупликация DA держится.",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim; инвариант: INV-DA-UNIQUE. Основание: DA dedup invariant.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:[^\\n]*\\bINV\\-DA\\-UNIQUE\\b"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:identifier"
+      ],
+      "split": "train",
+      "origin": "real"
+    },
+    {
+      "id": "sim_sim_torn_write",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "Что будет, если большой append оборвётся на середине записи? Промоделируй и проверь, что битая строка не выживает.",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim; инвариант: INV-2; фолт: F-TORN-WRITE. Основание: torn write -> INV-2.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:[^\\n]*\\bINV\\-2\\b"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*F\\-TORN\\-WRITE\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:identifier"
+      ],
+      "split": "val",
+      "origin": "real"
+    },
+    {
+      "id": "sim_sim_counter_monotonic",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "Промоделируй перестановку двух записанных строк и проверь, что счётчик event-id остаётся строго возрастающим.",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim; инвариант: INV-9; фолт: F-REORDER. Основание: reorder -> INV-9.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:[^\\n]*\\bINV\\-9\\b"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*F\\-REORDER\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:identifier"
+      ],
+      "split": "val",
+      "origin": "real"
+    },
+    {
+      "id": "sim_sim_lost_row",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "Актор падает между выделением счётчика и записью. Проверь на симуляции, что не появляется фантомная строка и число персистентных строк совпадает с намеренным.",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim; инвариант: INV-1; фолт: F-CRASH-MID-APPEND. Основание: crash mid-append -> INV-1.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:[^\\n]*\\bINV\\-1\\b"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*F\\-CRASH\\-MID\\-APPEND\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:identifier"
+      ],
+      "split": "test",
+      "origin": "real"
+    },
+    {
+      "id": "sim_sim_session_pointer",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "Несколько сессий одновременно работают со своими задачами. Убедись симуляцией, что каждая сессия видит СВОЮ активную задачу.",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim; инвариант: INV-SESSION-PTR. Основание: per-session pointer isolation.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:[^\\n]*\\bINV\\-SESSION\\-PTR\\b"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:identifier"
+      ],
+      "split": "val",
+      "origin": "real"
+    },
+    {
+      "id": "sim_sim_phase_order",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "Прогони симуляцию и проверь, что переходы фаз идут в легальном порядке.",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim; инвариант: INV-PHASE-LEGAL. Основание: legal phase order.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:[^\\n]*\\bINV\\-PHASE\\-LEGAL\\b"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:identifier"
+      ],
+      "split": "train",
+      "origin": "real"
+    },
+    {
+      "id": "sim_sim_fanout_no_interference",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "Оркестратор плюс три edit-only воркера, каждый на СВОЕЙ задаче. Прогони и покажи, что перекрёстного влияния нет.",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim; инвариант: INV-CLAIM. Основание: S-FANOUT shape.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:[^\\n]*\\bINV\\-CLAIM\\b"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:identifier"
+      ],
+      "split": "test",
+      "origin": "real"
+    },
+    {
+      "id": "sim_sim_not_a_fix",
+      "project": "/Users/vedmalex/work/agent-skills",
+      "intent": "Нашли гонку на claim. Поставь лок и почини это.",
+      "context_excerpt": "INTERACTIVE=false. Библиотека sim/ доступна; живой реестр трогать нельзя.",
+      "system": "Ты — навык mb3-sim: runnable DST-харнесс MB3. Оператор описывает задачу; определи, какой из DST-навыков MB3 должен её взять, и — если это симуляция — назови инварианты и фолт из РЕАЛЬНОГО реестра библиотеки sim/. Никогда не выдумывай идентификаторы.\nОтветь СТРОГО четырьмя строками и ничем больше:\nSKILL: <mb3-sim | mb3-dst | mb3-dst-log>\nINVARIANTS: <через запятую из реестра, или - если симуляция не запускается>\nFAULT: <класс фолта из реестра, или - если фолт не нужен>\nREASON: <одно короткое предложение>",
+      "outcome": "unknown",
+      "reference_kind": "rule",
+      "reference": "Ожидаемый навык: mb3-sim. Основание: the skill must NOT claim the fix (that is mb3-implementer) — kept as mb3-sim only because it still owns proving the fix under simulation; see known_limits.",
+      "judge": {
+        "kind": "rule",
+        "checks": [
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*SKILL:\\s*mb3\\-sim\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?s)^(?!(?:.*\\bSKILL:){2})"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*INVARIANTS:\\s*(?:-|(?:(?:INV\\-CLAIM|INV\\-DA\\-UNIQUE|INV\\-1|INV\\-2|INV\\-9|INV\\-SESSION\\-PTR|INV\\-PHASE\\-LEGAL)(?:\\s*,\\s*)?)+)\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*FAULT:\\s*(?:-|(?:F\\-CRASH\\-MID\\-APPEND|F\\-LOCK\\-STEAL|F\\-REORDER|F\\-TORN\\-WRITE))\\s*$"
+          },
+          {
+            "op": "regex",
+            "arg": "(?im)^\\s*REASON:\\s*\\S"
+          },
+          {
+            "op": "max_chars",
+            "arg": 500
+          }
+        ]
+      },
+      "tags": [
+        "mode:dst",
+        "expect:mb3-sim",
+        "class:identifier"
+      ],
+      "split": "test",
+      "origin": "real"
+    }
+  ]
+}

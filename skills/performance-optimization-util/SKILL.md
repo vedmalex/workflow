@@ -1,0 +1,32 @@
+---
+name: performance-optimization-util
+description: Optimize code for speed using profiling and data-oriented redesign. Use for Rust performance work or analogous hot paths in other languages, especially when substantial speedups are desired.
+---
+
+# Performance optimization
+
+Seek step-change improvements by redesigning data and work, not only polishing instructions. Rust is the primary context; translate the principles to the target language and runtime. Treat 10× as an ambitious hypothesis, not a promised result or a reason to misreport a smaller gain. Preserve the requested behavior and constraints.
+
+## Establish the target
+
+- Identify the hot path, observable behavior, representative input sizes and distributions, latency or throughput target, memory budget, and concurrency constraints. Inspect existing benchmarks and production evidence. If no representative workload is available, make assumptions explicit and avoid claiming general speedups.
+- Measure a baseline in an optimized build with the same workload and environment used for comparison. Include warmup, repeated runs and variation; separate startup, allocation and I/O when relevant. Profile to locate actual bottlenecks and estimate their contribution to end-to-end time. A local 10× improvement cannot produce a global 10× when the hot path is a small fraction of runtime.
+- First question whether work, copies, synchronization, indirection, or an algorithm can be eliminated entirely. Form concrete hypotheses and compare architectural alternatives before tuning small details.
+
+## Redesign candidates
+
+Choose based on access patterns, cardinality, update frequency, lifetime and measurements; these are hypotheses, not universal substitutions.
+
+- **Data-oriented layout:** place frequently accessed fields together; consider structure of arrays for scans over a few fields, array of structures when fields are consumed together, or a hybrid hot/cold split. Measure iteration and mutation costs.
+- **Flat storage and handles:** replace pointer-rich graphs or hash lookups with contiguous arrays and integer indices when keys are suitably dense or can be mapped once. Account for sparse key space, deletion, relocation, stale handles and generation counters. Consider packing frequently tested flags or small values into spare index bits only with explicit masks, capacity limits, sentinel handling, overflow checks and compatibility guarantees; benchmark decoding overhead.
+- **Allocation and lifetime:** use an arena for objects with a shared lifetime when its allocation and reclamation semantics fit. An arena need not support bulk reclamation in the relevant lifetime; account for retained memory, destructors, reuse and reset behavior. For short-lived temporary collections, consider stack storage with inline capacity and a heap spill path (e.g. an existing small-vector implementation); size for observed distributions, stack limits and move cost.
+- **Compact flags:** evaluate bitsets instead of one boolean per element for large or frequently scanned sets. Account for bit manipulation, concurrent updates, false sharing and cases where byte access or vectorization is faster.
+- **Caches:** investigate whether an existing cache masks avoidable work or poor layout; prefer removing the underlying cost and compare a cache-free design. Do not add a cache as the first remedy. Remove or replace caches only within authorized scope after checking semantics, invalidation, memory, workload and measured end-to-end impact; retain one when the evidence supports it and explain why.
+- Consider batching, reducing passes, precomputing immutable structure, and improving locality before low-level tricks. Check algorithmic complexity and worst-case behavior, not only a favorable microbenchmark.
+
+## Implement and verify
+
+1. State the expected bottleneck, proposed change and tradeoffs. Make a coherent change within the authorized scope, reusing existing project dependencies and conventions where practical.
+2. Preserve output, ordering, error handling, lifetime and concurrency behavior. Exercise edge cases such as empty and large inputs, capacity boundaries, index reuse and overflow. Use differential or property tests against the previous behavior where useful. In Rust, keep `unsafe` out unless necessary and justified; document and test its invariants when used.
+3. Re-run correctness checks and the same baseline benchmark, including representative and adverse workloads. Report baseline and new measurements with units, environment, input and variation; distinguish microbenchmark from end-to-end impact. Inspect memory use and regressions. If a hypothesis fails, report it and revise or retain the simpler design rather than asserting success.
+4. Summarize the actual bottleneck, changes, measured speedup, tradeoffs and remaining uncertainty. If 10× is unreachable under measured constraints, explain the limiting fraction and identify the next plausible architectural lever.

@@ -35,7 +35,7 @@ The lens catalog groups common system properties and failure dimensions into thr
 |---|---|---|
 | `ownership` | Tenant isolation, user role boundaries, privilege elevation, revocation | DBC, STRIDE, STATE |
 | `cache-consistency` | Cache key collisions, invalidation lag, cache stampede, stale reads | DBC, STATE, FMEA |
-| `resources` | Leaks of handles, sockets, goroutines, DB connections, backpressure | DBC, FMEA, STATE |
+| `resources` | Leaks of handles, sockets, goroutines, DB connections, backpressure, and idle/background power drain (unstopped timers, rAF/render loops on hidden tabs, polling, held wake locks/GPU/audio contexts) | DBC, FMEA, STATE |
 | `compatibility` | API contract evolution, schema migration, mixed-version cluster support | DBC, DIFF, PROP |
 | `control-feedback` | Misaligned controller beliefs, timeouts/retries causing unintended feedback | STPA, STATE, FTA |
 | `observability` | Can success/partial/failure be distinguished in logs and metrics? | DBC, FMEA, STRIDE |

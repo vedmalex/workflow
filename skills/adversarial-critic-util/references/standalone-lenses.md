@@ -42,7 +42,7 @@ Questions:
 - Is the design internally coherent?
 - Are constraints and tradeoffs explicit?
 - Does the chosen structure fit the stated problem better than obvious alternatives?
-- Are key failure modes acknowledged and bounded?
+- Are key failure modes and resource/power budgets (including idle/background energy behavior in browsers, clients, or workers) acknowledged and bounded?
 
 Common failures:
 
@@ -102,7 +102,7 @@ Common failures:
 
 - Refactor described as a fix with no demonstrated behavioral change.
 - Claimed bug path untouched.
-- Fix handles the happy path only.
+- Fix handles the happy path only (e.g., ignores idle/background power drain, unstopped timers/rAF on hidden tabs, or cleanup paths).
 - Verification proves compilation or superficial execution, not the intended behavior.
 
 ## Test Teeth / Anti-Vacuous

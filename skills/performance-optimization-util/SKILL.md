@@ -1,6 +1,6 @@
 ---
 name: performance-optimization-util
-description: Optimize code for speed using profiling and data-oriented redesign. Use for Rust performance work or analogous hot paths in other languages, especially when substantial speedups are desired.
+description: Optimize code for speed, memory, and energy/power efficiency using profiling and data-oriented redesign. Use for hot paths, idle/background power drain (browsers, desktop, mobile, services), or Rust/general performance work.
 ---
 
 # Performance optimization
@@ -9,7 +9,7 @@ Seek step-change improvements by redesigning data and work, not only polishing i
 
 ## Establish the target
 
-- Identify the hot path, observable behavior, representative input sizes and distributions, latency or throughput target, memory budget, and concurrency constraints. Inspect existing benchmarks and production evidence. If no representative workload is available, make assumptions explicit and avoid claiming general speedups.
+- Identify the hot path, observable behavior, representative input sizes and distributions, latency or throughput target, memory and power/energy budget (including idle CPU/GPU wakeups and background battery impact), and concurrency constraints. Inspect existing benchmarks and production evidence. If no representative workload is available, make assumptions explicit and avoid claiming general speedups.
 - Measure a baseline in an optimized build with the same workload and environment used for comparison. Include warmup, repeated runs and variation; separate startup, allocation and I/O when relevant. Profile to locate actual bottlenecks and estimate their contribution to end-to-end time. A local 10× improvement cannot produce a global 10× when the hot path is a small fraction of runtime.
 - First question whether work, copies, synchronization, indirection, or an algorithm can be eliminated entirely. Form concrete hypotheses and compare architectural alternatives before tuning small details.
 
@@ -22,6 +22,7 @@ Choose based on access patterns, cardinality, update frequency, lifetime and mea
 - **Allocation and lifetime:** use an arena for objects with a shared lifetime when its allocation and reclamation semantics fit. An arena need not support bulk reclamation in the relevant lifetime; account for retained memory, destructors, reuse and reset behavior. For short-lived temporary collections, consider stack storage with inline capacity and a heap spill path (e.g. an existing small-vector implementation); size for observed distributions, stack limits and move cost.
 - **Compact flags:** evaluate bitsets instead of one boolean per element for large or frequently scanned sets. Account for bit manipulation, concurrent updates, false sharing and cases where byte access or vectorization is faster.
 - **Caches:** investigate whether an existing cache masks avoidable work or poor layout; prefer removing the underlying cost and compare a cache-free design. Do not add a cache as the first remedy. Remove or replace caches only within authorized scope after checking semantics, invalidation, memory, workload and measured end-to-end impact; retain one when the evidence supports it and explain why.
+- **Power & idle efficiency (browsers, UI, mobile, background services):** eliminate busy-loops, high-frequency polling, and uncoalesced timers in favor of event-driven wakeups and backoff. In browsers/UI, pause `requestAnimationFrame`, Canvas/WebGL render loops, animations, timers, and polling when the tab is hidden (`visibilitychange` / `document.hidden`) or offscreen (`IntersectionObserver`), respect `prefers-reduced-motion`, and release wake locks, GPU, AudioContext, and media/network handles when idle. Measure idle CPU/GPU wakeups and background energy impact alongside peak speed.
 - Consider batching, reducing passes, precomputing immutable structure, and improving locality before low-level tricks. Check algorithmic complexity and worst-case behavior, not only a favorable microbenchmark.
 
 ## Implement and verify

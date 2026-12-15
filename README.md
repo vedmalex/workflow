@@ -6,7 +6,7 @@
 
 ## Состав репозитория
 
-- [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) — канонический стандарт рабочего потока (роли, Rules 1–8, цикл волны, каталог скиллов, структура проекта).
+- [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) — канонический стандарт рабочего потока (роли и политика моделей, Rules 1–8, цикл волны, каталог скиллов, структура проекта).
 - [`skills/`](skills/) — независимые скиллы без привязки к конкретному языку или платформе (`adversarial-critic-util`, `adversarial-verify-util`, `commit`, `dst-audit`, `dst-log`, `dst-sim`, `grilling`, `language-runtime-verification`, `logic-verification`, `performance-optimization-util`, `research`, `worker-safety`).
 
 ---
@@ -38,7 +38,7 @@ ln -s ../skills .codex/skills
 Инициализируй этот проект на основе правил из WORKFLOW_TEMPLATE.md:
 1. Собери всю актуальную информацию о проекте (стек, структура репозитория, существующие спецификации/доки, команды сборки/тестов/линтеров, текущий git HEAD и baseline тестов).
 2. Убедись, что skills/ находится в корне рядом с WORKFLOW_TEMPLATE.md и подключён через относительные symlinks в .agents/skills, .claude/skills, .codex/skills.
-3. Сформируй AGENTS.md (миссия проекта, роли/модели, ссылки на WORKFLOW_TEMPLATE.md и спецификации, Quality Gates, требование приоритетного использования локальных скиллов).
+3. Сформируй AGENTS.md: согласуй с пользователем матрицу моделей (по разделу 1 WORKFLOW_TEMPLATE.md), зафиксируй миссию, ссылки на спецификации, Quality Gates и приоритет локальных скиллов.
 4. Создай DEVLOG.md (стартовая запись с baseline: ветка, HEAD, результаты базовых тестов) и RISK_REGISTER.md.
 5. Определи, нужен ли проекту специализированный DST-харнесс под целевой язык (Rule 8 и skills/dst-sim/SKILL.md), и зафиксируй план его создания или подключения.
 ```

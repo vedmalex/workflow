@@ -8,6 +8,7 @@
 
 - [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) — канонический стандарт рабочего потока (роли и политика моделей, Rules 1–8, цикл волны, каталог скиллов, структура проекта).
 - [`skills/`](skills/) — независимые скиллы без привязки к конкретному языку или платформе (`adversarial-critic-util`, `adversarial-verify-util`, `commit`, `dst-audit`, `dst-log`, `dst-sim`, `grilling`, `language-runtime-verification`, `logic-verification`, `performance-optimization-util`, `research`, `worker-safety`).
+- [`CHANGELOG.md`](CHANGELOG.md) — журнал изменений шаблона и скиллов (обновляется при каждом значимом изменении).
 
 ---
 

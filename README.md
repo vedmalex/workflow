@@ -1,6 +1,6 @@
 # Multi-Agent Wave Workflow & Independent Skills
 
-Переиспользуемый, стек-агностичный шаблон мультиагентной разработки ([`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md)) и набор из 12 независимых скиллов в [`skills/`](skills/), с версионированными релизами (`VERSION` + GitHub Releases), автообновлением проектов по простой команде и 3-уровневой настройкой моделей через [`grilling`](skills/grilling/SKILL.md).
+Переиспользуемый, стек-агностичный шаблон мультиагентной разработки ([`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md)) и набор из 13 независимых скиллов в [`skills/`](skills/), с версионированными релизами (`VERSION` + GitHub Releases), автообновлением проектов по простой команде и 3-уровневой настройкой моделей через [`grilling`](skills/grilling/SKILL.md).
 
 ---
 
@@ -8,7 +8,7 @@
 
 - [`VERSION`](VERSION) — текущая SemVer-версия релиза (например, `1.0.0`).
 - [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) — канонический стандарт рабочего потока (роли и 3-уровневая политика моделей, Rules 1–9, цикл волны, каталог скиллов, структура проекта и протокол обновления).
-- [`skills/`](skills/) — 12 независимых markdown-скиллов (`adversarial-critic-util`, `adversarial-verify-util`, `commit`, `dst-audit`, `dst-log`, `dst-sim`, `grilling`, `language-runtime-verification`, `logic-verification`, `performance-optimization-util`, `research`, `worker-safety`).
+- [`skills/`](skills/) — 13 независимых markdown-скиллов (`adversarial-critic-util`, `adversarial-verify-util`, `commit`, `dst-audit`, `dst-log`, `dst-sim`, `grilling`, `language-runtime-verification`, `logic-verification`, `performance-optimization-util`, `research`, `wave-plan`, `worker-safety`).
 - [`CHANGELOG.md`](CHANGELOG.md) — журнал версий и изменений.
 - [`scripts/package.sh`](scripts/package.sh), [`scripts/release.sh`](scripts/release.sh) и [`.github/workflows/release.yml`](.github/workflows/release.yml) — упаковка и автоматическая публикация GitHub Release (`workflow-v<VERSION>.tar.gz`, `VERSION`, `SHA256SUMS`) при пуше новой версии в `main`.
 
@@ -26,8 +26,8 @@
 Инициализируй этот проект по шаблону workflow из https://github.com/vedmalex/workflow (последний релиз):
 1. Во временной папке в $TMPDIR скачай последний релиз (workflow-v<VERSION>.tar.gz и VERSION из GitHub Releases vedmalex/workflow, либо склонируй репозиторий, если релиз недоступен), скопируй WORKFLOW_TEMPLATE.md и skills/ в корень проекта, подключи относительные symlinks (.agents/skills, .claude/skills, .codex/skills -> ../skills) и удали временную папку.
 2. Собери всю актуальную информацию о проекте (стек, структура, спецификации/доки, команды сборки/тестов/линтеров, текущий git HEAD и baseline тестов).
-3. Сформируй AGENTS.md: зафиксируй строку `Workflow: https://github.com/vedmalex/workflow | version: <VERSION>` (с правилом: при команде «обнови workflow» выполнять Раздел 6 WORKFLOW_TEMPLATE.md), миссию, ссылки на спецификации, Quality Gates, приоритет локальных скиллов и согласуй со мной через grilling матрицу моделей уровня репозитория (repo), предварительно опросив доступные модели среды.
-4. Создай DEVLOG.md (стартовая запись с baseline: ветка, HEAD, результаты базовых тестов) и RISK_REGISTER.md.
+3. Сформируй AGENTS.md: зафиксируй строку `Workflow: https://github.com/vedmalex/workflow | version: <VERSION>` (с правилом: при команде «обнови workflow» выполнять Раздел 6 WORKFLOW_TEMPLATE.md), миссию, ссылки на спецификации, Quality Gates, обязательный Plan Gate через `skills/wave-plan/SKILL.md` (`docs/WAVE<N>_PLAN.md` до реализации), приоритет локальных скиллов и согласуй со мной через grilling матрицу моделей уровня репозитория (repo), предварительно опросив доступные модели среды.
+4. Создай DEVLOG.md (стартовая запись с baseline: ветка, HEAD, результаты базовых тестов) и RISK_REGISTER.md (единый реестр рисков, out-of-path замечаний и отложенных задач).
 5. Определи, нужен ли проекту специализированный DST-харнесс под целевой язык (Rule 8 и skills/dst-sim/SKILL.md), и зафиксируй план его создания или подключения.
 ```
 

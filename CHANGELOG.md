@@ -4,6 +4,18 @@
 
 ---
 
+## v1.1.0 (2026-12-15)
+
+### Added
+- **Скилл [`wave-plan`](skills/wave-plan/SKILL.md):** лаконичный скилл создания и гейтинга плана волны (`docs/WAVE<N>_PLAN.md`) до начала реализации (номер волны, контекст из `RISK_REGISTER.md`, треки, Exclusive File Locks, DA-критика через `adversarial-critic-util` и аппрув).
+- **Plan Gate в `WORKFLOW_TEMPLATE.md` (и упоминание в промпте `README.md`):** в `WORKFLOW_TEMPLATE.md` зафиксирован явный порог входа в волну (задача сложнее тривиальной / `>1` файла / новая фича / рефакторинг / стейтфул-баг) и запрет на правку рабочего кода до сохранения и согласования `docs/WAVE<N>_PLAN.md`; в промпт инициализации `README.md` добавлено обязательное подключение Plan Gate в `AGENTS.md`.
+- **Self-Adoption репозитория `workflow`:** добавлены [`AGENTS.md`](AGENTS.md), [`DEVLOG.md`](DEVLOG.md), [`RISK_REGISTER.md`](RISK_REGISTER.md), [`docs/WAVE1_PLAN.md`](docs/WAVE1_PLAN.md) и относительные symlinks (`.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`).
+
+### Changed
+- **Структура проекта и каталог скиллов (`WORKFLOW_TEMPLATE.md`, `README.md`):** счётчик скиллов обновлён (`12` → `13`), в дерево `docs/` явно добавлен `WAVE<N>_PLAN.md`, `RISK_REGISTER.md` закреплён как единый реестр рисков, follow-up и отложенных задач (без дублирования), а в промпт инициализации `AGENTS.md` добавлен обязательный Plan Gate.
+
+---
+
 ## v1.0.0 (2026-12-15)
 
 ### Added

@@ -3,7 +3,7 @@ name: research
 description: Investigate primary sources (codebase, official docs, specs, APIs) via a cheap/background agent and produce a cited Context Pack in Markdown so expensive models need not re-read files. Use for topic research, gathering API/docs facts, or offloading multi-file codebase reading.
 ---
 
-If running as a top-level coordinator, spin up a **background agent** to do the research so you keep working while it reads. Resolve its model in order: session context → `AGENTS.md` → brief user prompt (prefer cheap/free/router models; inspect runtime model tools first if available, never guess). If you are already a delegated subagent, do the research directly (do not spawn recursive subagents).
+If running as a top-level coordinator, spin up a **background agent** to do the research so you keep working while it reads. Resolve its model in order: `task` override → `wave` override → `repo` matrix in `AGENTS.md` → **stop and ask the user** (Rule 9: inspect runtime model tools and run brief `grilling`; prefer cheap/free/router models, never guess or silently pick an expensive model). If you are already a delegated subagent, do the research directly (do not spawn recursive subagents).
 
 Its job (produce a trustworthy **Context Pack** so downstream models need not re-read the same sources):
 

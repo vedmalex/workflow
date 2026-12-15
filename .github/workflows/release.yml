@@ -1,0 +1,71 @@
+name: Release Workflow Bundle
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read VERSION and check existing release
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v${VERSION} already exists — skipping."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build release bundle
+        if: steps.ver.outputs.exists == 'false'
+        run: ./scripts/package.sh dist
+
+      - name: Extract release notes from CHANGELOG.md
+        if: steps.ver.outputs.exists == 'false'
+        run: |
+          VERSION="${{ steps.ver.outputs.version }}"
+          awk -v ver="v${VERSION}" '
+            $0 ~ "^## " ver "([[:space:]]|$)" { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > dist/RELEASE_NOTES.md
+
+      - name: Publish GitHub Release
+        if: steps.ver.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          VERSION="${{ steps.ver.outputs.version }}"
+          if [[ -s dist/RELEASE_NOTES.md ]]; then
+            gh release create "$TAG" \
+              "dist/workflow-v${VERSION}.tar.gz" \
+              "dist/VERSION" \
+              "dist/SHA256SUMS" \
+              --title "Workflow ${TAG}" \
+              --notes-file dist/RELEASE_NOTES.md
+          else
+            gh release create "$TAG" \
+              "dist/workflow-v${VERSION}.tar.gz" \
+              "dist/VERSION" \
+              "dist/SHA256SUMS" \
+              --title "Workflow ${TAG}" \
+              --generate-notes
+          fi

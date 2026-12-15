@@ -1,6 +1,6 @@
 ---
 name: logic-verification
-description: Portable logic and invariant verification skill. Verifies code, diffs, specs, and incidents through contracts, properties, counterexamples, and reproducible tests. Implements 9 formal methods (DBC, STATE, PROP, FMEA, FTA, STPA, STRIDE, MUT, DIFF), a 10-step lens discovery pipeline, 19 property lenses, and 14 check mechanisms.
+description: Formal contract, invariant, and security/failure-mode verification of code, diffs, specs, and incidents using 9 methods (DBC, STATE, PROP, FMEA, FTA, STPA, STRIDE, MUT, DIFF), 19 property lenses, and reproducible counterexamples. Use for deep logic/contract audits. For language runtimes/compilers/JIT use language-runtime-verification; for quick fix-claim falsification use adversarial-verify-util.
 ---
 
 # Logic Verification
@@ -81,3 +81,4 @@ Lazy-load ONLY the references needed for active methods:
 
 - `adversarial-verify-util` — Skeptic pass verifying fixes and claims against source state.
 - `adversarial-critic-util` — Devil's advocate review of architecture, specs, and plans.
+- `language-runtime-verification` — Behavioral verification of compilers, interpreters, JITs, and language runtimes.

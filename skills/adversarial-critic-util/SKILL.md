@@ -1,6 +1,6 @@
 ---
 name: adversarial-critic-util
-description: General-purpose adversarial review skill for evidence-based critical analysis. Use when you need a devil's-advocate pass over a plan, design, implementation claim, document, or workflow and want constructive opposition grounded in the real artifact rather than agreement by default. Triggers include "critic", "devil's advocate", "challenge this", "what could go wrong", "skeptic pass", and "critique this".
+description: Pre-implementation devil's-advocate review of plans, designs, RFCs, documents, and workflows grounded in the real artifact. Use to challenge a plan, design, or architecture before coding ("critic", "devil's advocate", "what could go wrong"). For verifying code fixes against HEAD use adversarial-verify-util; for formal code/diff invariants use logic-verification.
 ---
 
 # Adversarial Critic (`adversarial-critic-util`)

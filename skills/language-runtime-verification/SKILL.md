@@ -1,6 +1,6 @@
 ---
 name: language-runtime-verification
-description: "Language Runtime Verification (LRV): verify programming language implementations, compilers, interpreters, JITs and embedding runtimes against explicit contracts using executable counterexamples, differential tests and scoped simulation. Use for behavioral reviews, runtime fixes, acceptance gates and benchmark validity; find by LRV."
+description: "Language Runtime Verification (LRV): verify programming language implementations, compilers, interpreters, JITs, VMs, and embedding runtimes against language specs using executable counterexamples, differential tests, and scoped simulation. Use ONLY for language runtimes/compilers (find by LRV); for general application code use logic-verification or adversarial-verify-util."
 ---
 
 # Language runtime verification
@@ -23,3 +23,9 @@ Separate explicit requirements, derived contracts and assumptions; an assumed co
 6. Report per criterion `CONFIRMED`, `PARTIAL`, `NOT CONFIRMED`, or `UNVERIFIED`, defining whether the criterion is satisfied and distinguishing an observed failure from missing evidence. For findings give severity, contract source, exact path/revision, executable reproducer, expected/actual, feasibility and impact. An overall PASS applies only to the stated scope and requires every mandatory criterion to be confirmed; a failed or unverified mandatory criterion precludes full PASS. Report commands and outcomes, coverage gaps and unsupported assumptions. Separate facts, hypotheses, design choices and proposed fixes. Preserve unresolved findings in the project's established issue trail when authorized.
 
 Static-only requests must not run tests or mutate files; label all runtime claims unverified. Missing tools, builds, baselines or inaccessible artifacts are blockers to that check, not automatically defects in the SUT. Do not silently relax outputs, float tolerances, resource limits or acceptance criteria to obtain a pass.
+
+## Related Skills
+
+- `logic-verification` — formal contract/invariant verification for general application code and diffs.
+- `adversarial-verify-util` — independent fix-claim falsification against HEAD.
+- `performance-optimization-util` — profiling and bottleneck-driven hot-path optimization.

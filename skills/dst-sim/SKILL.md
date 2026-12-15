@@ -1,6 +1,6 @@
 ---
 name: dst-sim
-description: Blueprint and execution discipline for a project-specific Deterministic-Simulation-Testing (DST) harness. Use when setting up DST in a project, simulating N concurrent actors on a write-surface, building a seeded replay test, finding a seed that breaks an invariant, or proving a concurrency fix under simulation (RU "промоделируй N агентов детерминированно", "найди seed", "запусти DST-симуляцию", "создай DST-харнесс").
+description: Blueprint and execution discipline for a project-specific Deterministic-Simulation-Testing (DST) harness. Use when setting up DST in a project, simulating N concurrent actors on a write-surface, building a seeded replay test, finding a seed that breaks an invariant, or proving a concurrency fix under simulation.
 ---
 
 # DST Simulation Harness (`dst-sim`)

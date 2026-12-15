@@ -1,6 +1,6 @@
 ---
 name: dst-audit
-description: Strict DST-readiness lens. Use for "audit codebase for DST readiness", "DST debt inventory", "which write-surfaces are non-simulatable", "design a feature DST-aware from the start", "DST design checklist for <feature>"; RU "проаудируй кодовую базу на DST-готовность", "спроектируй фичу DST-aware". Produces a DstAuditReport (AUDIT mode) or a DstDesignChecklist (DESIGN mode).
+description: Strict DST-readiness lens. Use to audit a codebase for DST readiness, inventory non-simulatable write-surfaces and DST debt, or design a new feature DST-aware from the start. Produces a DstAuditReport (AUDIT mode) or a DstDesignChecklist (DESIGN mode).
 ---
 
 # DST Readiness Auditor & Design Assistant (`dst-audit`)

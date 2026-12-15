@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Generate project-specific conventional commit messages and create clean atomic git commits. Use when you need to (1) commit current worktree changes autonomously so parallel/subsequent agents do not overwrite them, (2) split mixed changes into atomic commits, or (3) draft a commit message only when explicitly asked for message-only output.
+description: Generate conventional commit messages and create clean atomic git commits (or message-only drafts when explicitly requested). Use to commit worktree changes safely or split mixed changes into atomic commits.
 ---
 
 # Commit Message & Atomic Commit (`commit`)

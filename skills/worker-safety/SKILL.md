@@ -1,6 +1,6 @@
 ---
 name: worker-safety
-description: Enforce operational safety limits and refuse high-risk system or workspace operations. Use when a task involves core system integrity, network exposure, bulk deletions, or writing outside the workspace.
+description: Enforce operational safety limits and refuse high-risk host or workspace operations. Use whenever a task touches host packages/system configs, network binding (0.0.0.0/webhooks), bulk deletions (rm -rf), temp cleanup, or writing outside the workspace.
 ---
 
 # Worker Safety (`worker-safety`)

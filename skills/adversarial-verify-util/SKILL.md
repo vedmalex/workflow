@@ -1,6 +1,6 @@
 ---
 name: adversarial-verify-util
-description: Constructive falsification skill for independently re-checking implementation claims, source-state fixes, bug-triage verdicts, and verification evidence against the current source state. Use when you need grounded fix verification, verdict-specific challenge, test-teeth review, or counterexample-driven falsification with a structured PASS, CONCERNS, or FAIL result instead of trusting the author's narrative.
+description: Independent source-state falsification of fix claims, bug-triage verdicts, and test teeth against current HEAD with a PASS/CONCERNS/FAIL gate. Use to verify whether an implemented fix, review claim, or test suite actually holds. For pre-code plans use adversarial-critic-util; for deep formal invariants use logic-verification.
 ---
 
 # Adversarial Verify (`adversarial-verify-util`)

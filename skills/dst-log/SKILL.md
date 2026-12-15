@@ -1,6 +1,6 @@
 ---
 name: dst-log
-description: Session-scoped, agent-judged operational logger for DST reproduction — records anomalous/incorrect runtime behavior plus reproduction context to a durable JSONL session log. Use when the operator says "dst-log on/off/status", "enable dst logging", "log this glitch", "track friction", "promote this to a dst-sim scenario", or RU "включи логирование dst", "залогируй косяк".
+description: Session-scoped, agent-judged operational logger for DST reproduction — records anomalous runtime behavior plus reproduction context to a durable JSONL session log. Use to toggle dst-log (on/off/status), log runtime glitches or friction, or promote captured anomalies to dst-sim scenarios.
 ---
 
 # DST-Log — Agent-Judged Runtime Behavior Capture (`dst-log`)

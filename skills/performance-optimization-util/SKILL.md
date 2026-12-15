@@ -1,6 +1,6 @@
 ---
 name: performance-optimization-util
-description: Optimize code for speed, memory, and energy/power efficiency using profiling and data-oriented redesign. Use for hot paths, idle/background power drain (browsers, desktop, mobile, services), or Rust/general performance work.
+description: Profile and optimize code for speed, latency, memory, and energy/power efficiency via data-oriented redesign. Use for hot paths, bottlenecks, profiling, or idle/background CPU, GPU, and battery drain across services, browsers, desktop, and mobile.
 ---
 
 # Performance optimization

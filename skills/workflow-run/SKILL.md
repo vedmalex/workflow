@@ -27,14 +27,15 @@ Use this skill whenever a task follows a declarative state-machine process in `w
    updated_at: "<ISO-8601>"
    ```
 
-## 3. Execute Transitions (Strict Fail-Closed)
+## 3. Execute Phases & Transitions (Strict Fail-Closed)
 
-1. Identify the current state's allowed outgoing transitions in `events` and look up every guard in [`workflows/GUARDS.md`](../../workflows/GUARDS.md).
-2. **Never skip a `*_GATE` state** unless explicitly modified by a resolved `override` or waived via `gateWaived`.
-3. **Freshness anchor (`onEnter: [resetVerdict]`):** whenever entering any `*_GATE`, reset `gate_verdict: null` immediately before evaluating guards.
-4. **Evaluate transitions top-to-bottom (first-match, lazy):**
+1. **Load phase skills on entry:** if the active state declares `skills: [...]` (repo-root-relative paths to `SKILL.md`), read and follow them before executing phase work — or pass those exact paths to the delegated subagent. This works identically for public `skills/` and hidden phase-scoped skills (e.g., `workflows/skills/`).
+2. Identify the current state's allowed outgoing transitions in `events` and look up every guard in [`workflows/GUARDS.md`](../../workflows/GUARDS.md).
+3. **Never skip a `*_GATE` state** unless explicitly modified by a resolved `override` or waived via `gateWaived`.
+4. **Freshness anchor (`onEnter: [resetVerdict]`):** whenever entering any `*_GATE`, reset `gate_verdict: null` immediately before evaluating guards.
+5. **Evaluate transitions top-to-bottom (first-match, lazy):**
    - `auto`: every check in non-empty `checks[]` must have empirical evidence. Empty `checks[]` on `auto` is a **BLOCK**.
    - `critic`: require a fresh independent review verdict (`PROCEED`/`PASS` for `ADVANCE`; `REVISE`/`CONCERNS`/`BLOCK`/`FAIL` for `REJECT`).
    - `user-approval`: require explicit user reply with attribution (`by`; and non-empty `reason` on `REJECT`). Never fabricate or assume approval.
-5. If no guard passes, keep `state` unchanged and report exactly which guard and evidence are missing.
-6. On transition: run `actions` (e.g., `countRevise`), cascade any `event_subscriptions` (`<file-stem>#<machine-id>` resolved fail-closed to `## <machine-id>` in `workflows/<file-stem>.md`), and persist the updated snapshot atomically in `state_storage`.
+6. If no guard passes, keep `state` unchanged and report exactly which guard and evidence are missing.
+7. On transition: run `actions` (e.g., `countRevise`), cascade any `event_subscriptions` (`<file-stem>#<machine-id>` resolved fail-closed to `## <machine-id>` in `workflows/<file-stem>.md`), and persist the updated snapshot atomically in `state_storage`.

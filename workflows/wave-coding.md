@@ -18,17 +18,25 @@ entities:
   - ref: "ENTITIES#task-sm"
 states:
   PREFLIGHT: { role: coordinator, artifacts: [] }
-  PLAN: { role: planner, artifacts: ["docs/WAVE<N>_PLAN.md"] }
+  PLAN:
+    role: planner
+    skills: ["skills/adversarial-critic-util/SKILL.md"]
+    artifacts: ["docs/WAVE<N>_PLAN.md"]
   PLAN_GATE: { onEnter: [resetVerdict], authority: user-approval }
   IMPLEMENT: { role: implementer }
   IMPLEMENT_GATE:
     onEnter: [resetVerdict]
     authority: auto
     checks: ["tests-green", "dst-pass-or-na", "zero-warnings"]
-  DA_VERIFY: { role: da_lv }
+  DA_VERIFY:
+    role: da_lv
+    skills: ["skills/adversarial-verify-util/SKILL.md", "skills/logic-verification/SKILL.md"]
   DA_GATE: { onEnter: [resetVerdict], authority: critic, lens: "Adversarial Verify & Logic Invariants", mode: strict }
   FIX_PLAN: { role: fix_planner }
-  INTEGRATE: { role: coordinator, artifacts: ["DEVLOG.md"] }
+  INTEGRATE:
+    role: coordinator
+    skills: ["skills/commit/SKILL.md"]
+    artifacts: ["DEVLOG.md"]
   INTEGRATE_GATE:
     onEnter: [resetVerdict]
     authority: auto

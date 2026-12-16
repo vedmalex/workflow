@@ -15,7 +15,7 @@ entities:
   - ref: "ops-runbook#runbook-checkpoint-sm"
 states:
   IDLE: { role: coordinator }
-  STEP_1: { role: implementer, onEnter: [onStepEnter] }
+  STEP_1: { role: implementer, skills: ["skills/worker-safety/SKILL.md"], onEnter: [onStepEnter] }
   STEP_2: { role: implementer, onEnter: [onStepEnter] }
   STEP_3: { role: implementer, onEnter: [onStepEnter] }
   COMPLETION_GATE:

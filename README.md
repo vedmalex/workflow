@@ -154,18 +154,21 @@ ln -s ../skills .codex/skills
 1. Опишите процесс через [`workflow-author`](skills/workflow-author/SKILL.md): один файл `workflows/<id>.md` (YAML + Mermaid `stateDiagram-v2` + таблица фаз, **без скриптов**), целевой размер ≤ 120 строк.
 2. Задайте `state_storage` без новых артефактов, где возможно (`inline-frontmatter` в основном документе или `log-section` в существующем журнале; `dedicated-file` — только когда отдельный state-файл уместен).
 3. Используйте только гарды из [`workflows/GUARDS.md`](workflows/GUARDS.md) (новый переиспользуемый гард сначала документируется там); каждый `*_GATE` — с `onEnter: [resetVerdict]`, каждый `auto`-гейт — с непустым `checks[]`.
-4. Кастомизируя upstream-процесс, не редактируйте его напрямую: создайте `workflows/<local>.md` с `extends: <upstream-id>` или секцию `overrides[]` в `AGENTS.md`; при неоднозначной коллизии запуск блокируется (fail-closed).
-5. Пройдите чек-лист валидации `workflow-author` (достижимость состояний, наличие гардов, разрешение ссылок `<file-stem>#<machine-id>`, паритет Mermaid ↔ YAML, валидные относительные ссылки).
+4. Привязывайте нужные скиллы явно в `states.<PHASE>.skills` (пути от корня репо) вместо мягких `Related Skills`. Узкие фазовые/доменные скиллы (напр. десятки скиллов одного личного процесса) лучше хранить **вне `skills/`** (например, в `workflows/skills/<name>/SKILL.md`), чтобы они не попадали в системный промпт через symlinks и не тратили контекст до входа в нужную фазу.
+5. Кастомизируя upstream-процесс, не редактируйте его напрямую: создайте `workflows/<local>.md` с `extends: <upstream-id>` или секцию `overrides[]` в `AGENTS.md`; при неоднозначной коллизии запуск блокируется (fail-closed).
+6. Пройдите чек-лист валидации `workflow-author` (достижимость состояний, наличие гардов, разрешение ссылок `<file-stem>#<machine-id>`, паритет Mermaid ↔ YAML, валидные относительные ссылки и `states.*.skills`).
 
 ### 4.2. Приватный workflow-репозиторий (минимальная структура)
 
 ```text
 my-workflows/                  # приватный git-репозиторий (доступ по вашим правам)
 ├── VERSION                    # SemVer вашего набора процессов, напр. 1.0.0
-├── workflows/                 # ваши SM-процессы (<id>.md) и, при необходимости, локальные GUARDS.md/ENTITIES.md
-│   └── my-process.md
-└── skills/                    # опционально: приватные скиллы (SKILL.md в подпапках)
-    └── my-skill/SKILL.md
+├── workflows/                 # ваши SM-процессы (<id>.md) и скрытые фазовые скиллы
+│   ├── my-process.md
+│   └── skills/                # опционально: фазовые скиллы (0 токенов вне фазы, путь в states.*.skills)
+│       └── my-phase-skill/SKILL.md
+└── skills/                    # опционально: только автономные скиллы-точки входа (подключатся через symlinks)
+    └── my-entry-skill/SKILL.md
 ```
 
 - `WORKFLOW_TEMPLATE.md` в приватный репозиторий класть не нужно — он обновляется из публичного `workflow`.

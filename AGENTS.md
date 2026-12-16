@@ -2,7 +2,8 @@
 
 > **Канонический шаблон рабочего потока:** [WORKFLOW_TEMPLATE.md](WORKFLOW_TEMPLATE.md)  
 > **Workflow:** `https://github.com/vedmalex/workflow | version: 1.2.0`  
-> Все агенты (координатор и субагенты) обязаны соблюдать роли, правила (Rules 1–9), Plan Gate (`workflows/wave-coding.md`) и использовать локальные скиллы проекта из `skills/` (подключённые через `.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`) с приоритетом над глобальными.
+> **Активный процесс по умолчанию:** [`workflows/wave-coding.md`](workflows/wave-coding.md) (исполняется через [`skills/workflow-run/SKILL.md`](skills/workflow-run/SKILL.md), снимок `workflow_state` в `inline-frontmatter` файла `docs/WAVE<N>_PLAN.md`).  
+> Все агенты (координатор и субагенты) обязаны соблюдать роли, правила (Rules 1–9), Plan Gate (`workflows/wave-coding.md`) и использовать локальные скиллы проекта из `skills/` (подключённые через `.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`) и процессы из `workflows/` с приоритетом над глобальными.
 
 ---
 
@@ -37,7 +38,7 @@
 
 ## 3. Непреложные правила и Quality Gates
 
-1. Действуют все **Rules 1–9** и **Plan Gate** из [WORKFLOW_TEMPLATE.md](WORKFLOW_TEMPLATE.md): перед любой нетривиальной правкой обязательно создаётся и согласуется `docs/WAVE<N>_PLAN.md` по [`workflows/wave-coding.md`](workflows/wave-coding.md).
+1. Действуют все **Rules 1–9** и **Plan Gate** из [WORKFLOW_TEMPLATE.md](WORKFLOW_TEMPLATE.md): нетривиальные задачи ведутся по [`workflows/wave-coding.md`](workflows/wave-coding.md) через [`skills/workflow-run/SKILL.md`](skills/workflow-run/SKILL.md) (снимок `workflow_state` в `docs/WAVE<N>_PLAN.md`); для лёгких итераций доступен [`workflows/feature-iteration.md`](workflows/feature-iteration.md). Локальные правки встроенных процессов — только через `overrides[]` или производный `workflows/<local>.md` (`extends`).
 2. **Quality Gates (Step 3 и Step 5):**
    - Проверка упаковки релиза в системном temp (Rule 7): `./scripts/package.sh "${TMPDIR:-/tmp}/workflow_pkg_check"`, проверка содержимого архива (`tar -tzf`, `SHA256SUMS`) и проверка всех относительных ссылок из распакованного архива (`WORKFLOW_TEMPLATE.md`, `workflows/*.md`, `skills/*/SKILL.md`) + удаление временной директории после проверки.
    - Проверка синтаксиса shell-скриптов: `bash -n scripts/package.sh scripts/release.sh`.

@@ -30,7 +30,12 @@
   - Pre-code DA Critic по `docs/WAVE2_PLAN.md`: 4 раунда → **`PASS`** (`0` открытых замечаний).
   - Post-code DA/LV: Round 1 `FAIL` (3 замечания: неполные гарды в Mermaid, явный `T0/T1 bypass`, уточнение `Scope` по retained docs) → Round 2 `FAIL` (1 замечание: Mermaid для подмашины `runbook-checkpoint-sm`) → Round 3 **`PASS`** (`0` открытых замечаний по Rule 2; `DST: N/A (markdown/docs & packaging scripts only)`).
 - **Риски / Follow-up:** `None` (`RISK_REGISTER.md` без открытых записей).
-- **Пост-ревью упрощение (по замечанию пользователя):** удалены неиспользуемые тиры сложности задач (`T0–T5`, `tiers`, `tier`, `skip_states`, `bypass`) и дублирующие скиллы `wave-plan` / `wave-workflow` — весь волновой цикл и формат `docs/WAVE<N>_PLAN.md` консолидированы в [`workflows/wave-coding.md`](workflows/wave-coding.md) (итого `14` скиллов, `6` файлов в `workflows/`, 0 дублей).
+- **Пост-ревью упрощения и доводка `v1.2.0` (по замечаниям пользователя):**
+  - `d2b4503`: удалены неиспользуемые тиры сложности задач (`T0–T5`, `tiers`, `tier`, `skip_states`, `bypass`) — каждый процесс стал плоским графом без скрытых веток.
+  - `ae16d70`: удалены дублирующие скиллы `wave-plan` и `wave-workflow` — весь волновой цикл и формат `docs/WAVE<N>_PLAN.md` консолидированы в [`workflows/wave-coding.md`](workflows/wave-coding.md) (итого `14` скиллов, `6` файлов в `workflows/`, 0 дублей).
+  - `72d33b9`: добавлена явная загрузка `states.<PHASE>.skills` в `workflow-run` и паттерн скрытых фазовых скиллов (`workflows/skills/`, 0 токенов вне фазы).
+  - `f7e4b18`, `e15aa79`: удалены дублирующие Mermaid-диаграммы из `workflows/*.md` (единый источник правды — YAML + таблица фаз; диаграммы строятся по запросу или в отдельной документации `docs/`).
+  - Self-Adoption `v1.1.0 → v1.2.0`: `AGENTS.md` переведён на `workflows/wave-coding.md` через `workflow-run` (`inline-frontmatter` `workflow_state` в `docs/WAVE<N>_PLAN.md`), `CHANGELOG.md` синхронизирован со всеми доработками.
 
 ---
 

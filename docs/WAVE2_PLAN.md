@@ -1,3 +1,17 @@
+---
+workflow_state:
+  workflow: wave-coding
+  version: "1.0.0"
+  state: ARCHIVED
+  gate_verdict:
+    authority: auto
+    verdict: PROCEED
+    by: coordinator
+    at: "2026-12-16T12:38:00+03:00"
+  revise_count: 2
+  updated_at: "2026-12-16T12:38:00+03:00"
+---
+
 # Wave 2 Plan — Declarative State-Machine Workflows (`v1.2.0`)
 
 > **Status:** Completed — DA/LV PASS (0 open findings), v1.2.0  

@@ -1,6 +1,6 @@
 ---
 name: workflow-author
-description: Design, create, migrate, validate, or extend declarative state-machine workflows in workflows/ (or private workflow repos) without scripts, using the canonical YAML+Mermaid schema and GUARDS.md.
+description: Design, create, migrate, validate, or extend declarative state-machine workflows in workflows/ (or private workflow repos) without scripts, using the canonical YAML schema and GUARDS.md (render Mermaid diagrams on demand).
 ---
 
 Use this skill to author a new SM workflow, migrate an existing/personal process into the script-free format, or package personal workflows into a private repository.
@@ -11,13 +11,12 @@ If phases, gate authorities, `resident` lifecycle, or storage target are ambiguo
 
 ## 2. Canonical Single-File Contract (`workflows/<id>.md`)
 
-Every workflow lives in one compact Markdown file (target **≤ 120 lines**) with three parts:
+Every workflow lives in one compact Markdown file (target **≤ 120 lines**) with two parts (single source of truth — do **not** embed duplicate Mermaid diagrams in the file; render Mermaid `stateDiagram-v2` on demand when asked to visualize a workflow):
 1. **YAML specification block:**
-   - Primary top block uses `id: <file-stem>` (matching `<id>.md`), `version`, `initial`, `resident` (`true` for never-closing dossiers/iterations), `state_storage`, optional `entities`, `states`, `events`, `coverage_map`, `event_subscriptions`.
+   - Primary top block uses `id: <file-stem>` (matching `<id>.md`), `version`, `initial`, `resident` (`true` for never-closing dossiers/iterations), `state_storage`, optional `entities`, `states` (use `UPPER_SNAKE_CASE` IDs, no bare hyphens), `events`, `coverage_map`, `event_subscriptions`.
    - Companion sub-machines inside the same file (or in `workflows/ENTITIES.md`) live under `## <machine-id>` with their own YAML block `id: <machine-id>` matching the heading.
    - Reference shared/sub-machines strictly as `<file-stem>#<machine-id>` (e.g., `ENTITIES#artifact-sm`, `ops-runbook#runbook-checkpoint-sm`) — never copy foreign SM definitions.
-2. **Mermaid `stateDiagram-v2`:** 1-to-1 parity with YAML transitions; use `UPPER_SNAKE_CASE` state IDs (no bare hyphens).
-3. **Compact phase/role/artifact table.**
+2. **Compact phase/role/artifact table** (and brief workflow-specific rules if needed).
 
 ## 3. State, Gate & Storage Rules
 
@@ -34,5 +33,5 @@ Before finishing, verify every item:
 - [ ] Every state (except initial) is reachable; every `*_GATE` has `onEnter: [resetVerdict]`.
 - [ ] Every `guard` exists in `workflows/GUARDS.md`; zero `auto` gates have empty `checks[]`.
 - [ ] Every `<file-stem>#<machine-id>` resolves to an existing file, `## <machine-id>` heading, and matching `id`.
-- [ ] Mermaid `stateDiagram-v2` matches YAML edges and has no bare hyphens in IDs.
+- [ ] All state IDs use `UPPER_SNAKE_CASE` (no bare hyphens, ready for on-demand Mermaid rendering).
 - [ ] All relative markdown links and `states.*.skills` paths resolve inside the repo/release bundle.

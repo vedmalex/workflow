@@ -42,7 +42,7 @@
    - Проверка упаковки релиза в системном temp (Rule 7): `./scripts/package.sh "${TMPDIR:-/tmp}/workflow_pkg_check"`, проверка содержимого архива (`tar -tzf`, `SHA256SUMS`) и проверка всех относительных ссылок из распакованного архива (`WORKFLOW_TEMPLATE.md`, `workflows/*.md`, `skills/*/SKILL.md`) + удаление временной директории после проверки.
    - Проверка синтаксиса shell-скриптов: `bash -n scripts/package.sh scripts/release.sh`.
    - Проверка относительных symlinks: `.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`.
-   - Проверка SM-инвариантов `workflows/`: каждый `guard` описан в `workflows/GUARDS.md`, каждое состояние `*_GATE` содержит `onEnter: [resetVerdict]`, у `auto`-гейтов нет пустого `checks[]`, ссылки `<file-stem>#<machine-id>` разрешаются в секции `## <machine-id>` с совпадающим `id`, идентификаторы Mermaid `stateDiagram-v2` без голых дефисов.
+   - Проверка SM-инвариантов `workflows/`: каждый `guard` описан в `workflows/GUARDS.md`, каждое состояние `*_GATE` содержит `onEnter: [resetVerdict]`, у `auto`-гейтов нет пустого `checks[]`, ссылки `<file-stem>#<machine-id>` разрешаются в секции `## <machine-id>` с совпадающим `id`, идентификаторы состояний в `UPPER_SNAKE_CASE` (без голых дефисов), все `states.*.skills` существуют.
    - Проверка согласованности `VERSION`, `CHANGELOG.md`, `README.md` (число скиллов `14`, `6` файлов в `workflows/`), `WORKFLOW_TEMPLATE.md` (каталог скиллов и ссылки).
    - **DST (Rule 8):** для чисто документационного/markdown-репозитория без стейтфул/конкурентного кода фиксируется `DST: N/A (markdown/docs & packaging scripts only)`.
 3. **Обновление workflow:** по команде пользователя выполнять Раздел 6 [WORKFLOW_TEMPLATE.md](WORKFLOW_TEMPLATE.md).

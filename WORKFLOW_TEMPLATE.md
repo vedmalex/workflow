@@ -43,7 +43,7 @@
 
 ## 3. Декларативные рабочие процессы (SM) и подключаемый волновой режим
 
-> Проекты **не принуждаются** к одному жёсткому циклу: процесс описывается декларативной машиной состояний (SM) в `workflows/<id>.md` (YAML + Mermaid `stateDiagram-v2` + таблица фаз, **0 скриптов**) и исполняется скиллом [`workflow-run`](skills/workflow-run/SKILL.md).
+> Проекты **не принуждаются** к одному жёсткому циклу: процесс описывается декларативной машиной состояний (SM) в `workflows/<id>.md` (единый источник правды: YAML + таблица фаз, **0 скриптов**; диаграмма Mermaid строится по запросу) и исполняется скиллом [`workflow-run`](skills/workflow-run/SKILL.md).
 
 - **Реестры:** [`workflows/GUARDS.md`](workflows/GUARDS.md) — 17 канонических гардов с fail-closed семантикой (пустой `checks[]` на `auto`-гейте, отсутствующий/просроченный вердикт или `user-approval` без `by` блокируют переход); [`workflows/ENTITIES.md`](workflows/ENTITIES.md) — переиспользуемые сущностные SM (`ENTITIES#artifact-sm`, `#ur-sm`, `#plan-item-sm`, `#task-sm`), подключаемые ссылкой `<file-stem>#<machine-id>` без копирования.
 - **Хранение состояния без лишних артефактов (`state_storage`):** `inline-frontmatter` (шапка основного артефакта, ключ `workflow_state`), `log-section` (блок в журнале) или `dedicated-file` — снимок хранит `workflow`, `version`, `state`, `gate_verdict`, `revise_count`, `updated_at`.
@@ -62,7 +62,7 @@
 |---|---|---|
 | [`research`](skills/research/SKILL.md) | Сбор контекста (простая модель) | Исследование первоисточников, API и кодовой базы с выдачей **Context Pack** в Markdown. |
 | [`workflow-run`](skills/workflow-run/SKILL.md) | Любой SM-процесс (`workflows/`) | Запуск/возобновление процесса: снимок по `state_storage`, `overrides`, fail-closed гарды. |
-| [`workflow-author`](skills/workflow-author/SKILL.md) | Авторство / миграция процесса | Создание и валидация SM-процесса (YAML + Mermaid, гарды, `state_storage`) без скриптов. |
+| [`workflow-author`](skills/workflow-author/SKILL.md) | Авторство / миграция процесса | Создание и валидация SM-процесса (YAML, гарды, `state_storage`) без скриптов; диаграммы по запросу. |
 | [`grilling`](skills/grilling/SKILL.md) | Уточнение требований / моделей | Интерактивное интервью-дерево решений для уточнения ТЗ, дизайна или матрицы моделей. |
 | [`adversarial-critic-util`](skills/adversarial-critic-util/SKILL.md) | До кода (планы, RFC, дизайн) | «Адвокат дьявола» по планам, архитектуре и документам до начала реализации. |
 | [`adversarial-verify-util`](skills/adversarial-verify-util/SKILL.md) | После кода (проверка фиксов) | Независимая фальсификация заявлений о фиксах против `HEAD`, проверка «зубастости» тестов (`PASS` / `CONCERNS` / `FAIL`). |

@@ -76,24 +76,6 @@ event_subscriptions:
   - { on_transition: "INTEGRATE_GATE->ARCHIVED", target: "ENTITIES#task-sm", event: CLOSE }
 ```
 
-```mermaid
-stateDiagram-v2
-    [*] --> PREFLIGHT
-    PREFLIGHT --> PLAN : ADVANCE
-    PLAN --> PLAN_GATE : SUBMIT
-    PLAN_GATE --> IMPLEMENT : ADVANCE [gateWaived | gateUserApproved]
-    PLAN_GATE --> PLAN : REJECT [gateCriticRejected | gateUserRejected]
-    IMPLEMENT --> IMPLEMENT_GATE : SUBMIT
-    IMPLEMENT_GATE --> DA_VERIFY : ADVANCE [gateAutoChecksPass | gateWaived | gateUserOverridden]
-    DA_VERIFY --> DA_GATE : SUBMIT
-    DA_GATE --> INTEGRATE : ADVANCE [gateCriticApproved | gateLensCoverage | gateWaived | gateUserOverridden | gateProvisionalCleared]
-    DA_GATE --> FIX_PLAN : REJECT [gateCriticRejected]
-    FIX_PLAN --> IMPLEMENT : ADVANCE [hasContent]
-    INTEGRATE --> INTEGRATE_GATE : SUBMIT
-    INTEGRATE_GATE --> ARCHIVED : ADVANCE [gateAutoChecksPass | gateWaived | gateUserOverridden]
-    ARCHIVED --> [*]
-```
-
 ## Фазы и роли
 
 | Фаза | Роль | Скилл / Действие | Выходной гейт |

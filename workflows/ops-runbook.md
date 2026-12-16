@@ -47,21 +47,6 @@ event_subscriptions:
   - { on_transition: "STEP_2->STEP_3", target: "ops-runbook#runbook-checkpoint-sm", event: BEGIN }
 ```
 
-```mermaid
-stateDiagram-v2
-    [*] --> IDLE
-    IDLE --> STEP_1 : START
-    STEP_1 --> STEP_2 : ADVANCE [hasEvidence]
-    STEP_2 --> STEP_3 : ADVANCE [hasEvidence]
-    STEP_3 --> COMPLETION_GATE : SUBMIT [hasEvidence]
-    COMPLETION_GATE --> COMPLETE : ADVANCE [gateAutoChecksPass | gateWaived | gateUserOverridden]
-    STEP_1 --> FAILED : FAIL [hasReason]
-    STEP_2 --> FAILED : FAIL [hasReason]
-    STEP_3 --> FAILED : FAIL [hasReason]
-    COMPLETE --> [*]
-    FAILED --> [*]
-```
-
 ## runbook-checkpoint-sm
 
 Вспомогательная машина жизненного цикла каждого отдельного шага ранбука (ссылка: `ops-runbook#runbook-checkpoint-sm`).
@@ -78,16 +63,6 @@ events:
   BEGIN: [{ from: PENDING, to: IN_PROGRESS }]
   COMPLETE: [{ from: IN_PROGRESS, to: DONE, guard: hasEvidence }]
   FAIL: [{ from: IN_PROGRESS, to: FAILED, guard: hasReason }]
-```
-
-```mermaid
-stateDiagram-v2
-    [*] --> PENDING
-    PENDING --> IN_PROGRESS : BEGIN
-    IN_PROGRESS --> DONE : COMPLETE [hasEvidence]
-    IN_PROGRESS --> FAILED : FAIL [hasReason]
-    DONE --> [*]
-    FAILED --> [*]
 ```
 
 ## Шаги и протокол

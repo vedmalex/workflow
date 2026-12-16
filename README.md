@@ -111,12 +111,12 @@ ln -s ../skills .codex/skills
 
 ## 3. Декларативные workflow (SM) и два скилла
 
-В `v1.2.0` процессы описываются как **декларативные машины состояний** в `workflows/<id>.md`: YAML-спецификация + диаграмма Mermaid `stateDiagram-v2` + таблица фаз. **Ноль скриптов**, состояние хранится в `state_storage` (`inline-frontmatter`, `log-section` или `dedicated-file`) без лишних артефактов, гарды — fail-closed.
+В `v1.2.0` процессы описываются как **декларативные машины состояний** в `workflows/<id>.md`: единый источник правды — YAML-спецификация + краткая таблица фаз (визуальную диаграмму Mermaid агент строит по запросу). **Ноль скриптов**, состояние хранится в `state_storage` (`inline-frontmatter`, `log-section` или `dedicated-file`) без лишних артефактов, гарды — fail-closed.
 
 **Как работают два скилла:**
 
 - [`workflow-run`](skills/workflow-run/SKILL.md) — исполняет любой SM-процесс (включая [`workflows/wave-coding.md`](workflows/wave-coding.md)): разрешает `overrides`, загружает и атомарно обновляет снимок состояния по `state_storage`, применяет гарды из `GUARDS.md` (блокирует переход при отсутствующем/просроченном вердикте, пустом `checks[]`, отсутствии `by`/`reason`) и восстанавливается после компакции/рестарта.
-- [`workflow-author`](skills/workflow-author/SKILL.md) — создаёт, валидирует и мигрирует процессы без скриптов: схема YAML+Mermaid, разбиение гейтов на `<PHASE>`/`<PHASE>_GATE` с `onEnter: [resetVerdict]`, ссылки на `ENTITIES.md`, `overrides`/`extends` для кастомизации upstream.
+- [`workflow-author`](skills/workflow-author/SKILL.md) — создаёт, валидирует и мигрирует процессы без скриптов: YAML-схема, разбиение гейтов на `<PHASE>`/`<PHASE>_GATE` с `onEnter: [resetVerdict]`, ссылки на `ENTITIES.md`, `overrides`/`extends` для кастомизации upstream (и построение Mermaid-диаграммы по запросу).
 
 ### Файлы `workflows/` (6)
 
@@ -140,7 +140,7 @@ ln -s ../skills .codex/skills
 **Создать новый workflow без скриптов:**
 
 ```text
-Создай новый декларативный workflow `workflows/<id>.md` через скилл workflow-author: YAML по канонической схеме + Mermaid stateDiagram-v2 + таблица фаз, используй гарды из workflows/GUARDS.md (новые сначала опиши там), state_storage без лишних артефактов и пройди fail-closed чек-лист валидации.
+Создай новый декларативный workflow `workflows/<id>.md` через скилл workflow-author: YAML по канонической схеме + таблица фаз (без дублирующего Mermaid), используй гарды из workflows/GUARDS.md (новые сначала опиши там), state_storage без лишних артефактов и пройди fail-closed чек-лист валидации.
 ```
 
 ---
@@ -151,12 +151,12 @@ ln -s ../skills .codex/skills
 
 ### 4.1. Создать или мигрировать личный процесс
 
-1. Опишите процесс через [`workflow-author`](skills/workflow-author/SKILL.md): один файл `workflows/<id>.md` (YAML + Mermaid `stateDiagram-v2` + таблица фаз, **без скриптов**), целевой размер ≤ 120 строк.
+1. Опишите процесс через [`workflow-author`](skills/workflow-author/SKILL.md): один файл `workflows/<id>.md` (YAML + таблица фаз, **без скриптов** и дублирующих диаграмм), целевой размер ≤ 120 строк.
 2. Задайте `state_storage` без новых артефактов, где возможно (`inline-frontmatter` в основном документе или `log-section` в существующем журнале; `dedicated-file` — только когда отдельный state-файл уместен).
 3. Используйте только гарды из [`workflows/GUARDS.md`](workflows/GUARDS.md) (новый переиспользуемый гард сначала документируется там); каждый `*_GATE` — с `onEnter: [resetVerdict]`, каждый `auto`-гейт — с непустым `checks[]`.
 4. Привязывайте нужные скиллы явно в `states.<PHASE>.skills` (пути от корня репо) вместо мягких `Related Skills`. Узкие фазовые/доменные скиллы (напр. десятки скиллов одного личного процесса) лучше хранить **вне `skills/`** (например, в `workflows/skills/<name>/SKILL.md`), чтобы они не попадали в системный промпт через symlinks и не тратили контекст до входа в нужную фазу.
 5. Кастомизируя upstream-процесс, не редактируйте его напрямую: создайте `workflows/<local>.md` с `extends: <upstream-id>` или секцию `overrides[]` в `AGENTS.md`; при неоднозначной коллизии запуск блокируется (fail-closed).
-6. Пройдите чек-лист валидации `workflow-author` (достижимость состояний, наличие гардов, разрешение ссылок `<file-stem>#<machine-id>`, паритет Mermaid ↔ YAML, валидные относительные ссылки и `states.*.skills`).
+6. Пройдите чек-лист валидации `workflow-author` (достижимость состояний, наличие гардов, разрешение ссылок `<file-stem>#<machine-id>`, идентификаторы `UPPER_SNAKE_CASE`, валидные относительные ссылки и `states.*.skills`).
 
 ### 4.2. Приватный workflow-репозиторий (минимальная структура)
 
@@ -268,7 +268,7 @@ Custom Workflows: git@github.com:<you>/my-workflows.git | ref: v1.0.0
 |---|---|---|
 | [`research`](skills/research/SKILL.md) | Сбор контекста (простая модель) | Исследование первоисточников, API и кодовой базы с выдачей Context Pack. |
 | [`workflow-run`](skills/workflow-run/SKILL.md) | Любой SM-процесс (`workflows/`) | Запуск/возобновление процесса: снимок по `state_storage`, `overrides`, fail-closed гарды. |
-| [`workflow-author`](skills/workflow-author/SKILL.md) | Авторство / миграция процесса | Создание и валидация SM-процесса (YAML + Mermaid, гарды, `state_storage`) без скриптов. |
+| [`workflow-author`](skills/workflow-author/SKILL.md) | Авторство / миграция процесса | Создание и валидация SM-процесса (YAML, гарды, `state_storage`) без скриптов; диаграммы по запросу. |
 | [`grilling`](skills/grilling/SKILL.md) | Уточнение требований / моделей | Интерактивное интервью-дерево решений. |
 | [`adversarial-critic-util`](skills/adversarial-critic-util/SKILL.md) | До кода (планы, RFC, дизайн) | «Адвокат дьявола» по планам и архитектуре. |
 | [`adversarial-verify-util`](skills/adversarial-verify-util/SKILL.md) | После кода (проверка фиксов) | Независимая фальсификация заявлений о фиксах против `HEAD`. |

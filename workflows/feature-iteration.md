@@ -53,19 +53,6 @@ event_subscriptions:
   - { on_transition: "DONE_REVIEW_GATE->ARCHIVED", target: "ENTITIES#task-sm", event: CLOSE }
 ```
 
-```mermaid
-stateDiagram-v2
-    [*] --> INTAKE
-    INTAKE --> INTAKE_GATE : SUBMIT
-    INTAKE_GATE --> ITERATE : ADVANCE [gateAutoChecksPass | gateWaived | gateUserOverridden]
-    ITERATE --> ITERATE_GATE : SUBMIT
-    ITERATE_GATE --> DONE_REVIEW : ADVANCE [gateAutoChecksPass | gateWaived | gateUserOverridden]
-    DONE_REVIEW --> DONE_REVIEW_GATE : SUBMIT
-    DONE_REVIEW_GATE --> ARCHIVED : ADVANCE [gateWaived | gateUserApproved]
-    DONE_REVIEW_GATE --> ITERATE : REJECT [gateUserRejected]
-    ARCHIVED --> ITERATE : REOPEN
-```
-
 ## Фазы и артефакты
 
 | Фаза | Роль | Что делаем | Выходной гейт |

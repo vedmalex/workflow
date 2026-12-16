@@ -44,17 +44,6 @@ event_subscriptions:
   - { on_transition: "ACTIVE_GATE->ARCHIVED", target: "ENTITIES#task-sm", event: CLOSE }
 ```
 
-```mermaid
-stateDiagram-v2
-    [*] --> INTAKE
-    INTAKE --> INTAKE_GATE : SUBMIT
-    INTAKE_GATE --> ACTIVE : ADVANCE [gateAutoChecksPass | gateWaived | gateUserOverridden]
-    ACTIVE --> ACTIVE_GATE : SUBMIT
-    ACTIVE_GATE --> ARCHIVED : ADVANCE [gateWaived | gateUserApproved]
-    ACTIVE_GATE --> ACTIVE : REJECT [gateUserRejected]
-    ARCHIVED --> ACTIVE : REOPEN
-```
-
 ## Фазы и артефакты
 
 | Фаза | Роль | Что делаем | Выходной гейт |

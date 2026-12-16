@@ -11,22 +11,24 @@
   - [`workflows/GUARDS.md`](workflows/GUARDS.md) — единый реестр 17 канонических гардов (`auto`, `critic`, `user-approval`, `universal`, `structural`), strict fail-closed правила, freshness anchor (`onEnter: [resetVerdict]`) и порядок приоритета слотов.
   - [`workflows/ENTITIES.md`](workflows/ENTITIES.md) — переиспользуемая библиотека 4 сущностных SM (`artifact-sm`, `ur-sm` с проекцией `urStateToEnvelopeStatus`, `plan-item-sm`, `task-sm`), адресуемых по формату `<file-stem>#<machine-id>`.
   - 4 эталонных процесса в релизном архиве: [`wave-coding`](workflows/wave-coding.md) (волновой цикл, `inline-frontmatter`), [`feature-iteration`](workflows/feature-iteration.md) (`resident: true`, `log-section`), [`ops-runbook`](workflows/ops-runbook.md) (связка 2 SM, `dedicated-file`), [`dossier`](workflows/dossier.md) (не-кодовое `resident: true` досье, `inline-frontmatter`).
-- **Три новых независимых скилла (`13` → `16`):**
+- **Два новых независимых скилла (`12` базовых + `2` = `14`):**
   - [`workflow-run`](skills/workflow-run/SKILL.md) — запуск, ведение и восстановление любого SM-процесса с чтением/записью снимка по `state_storage`, разрешением `overrides` и fail-closed проверкой гардов.
   - [`workflow-author`](skills/workflow-author/SKILL.md) — проектирование, валидация и перенос SM-процессов без скриптов (в т.ч. для приватных workflow-репозиториев).
-  - [`wave-workflow`](skills/wave-workflow/SKILL.md) — подключаемый волновой режим многоагентной разработки (Steps 1–5) в паре с [`workflows/wave-coding.md`](workflows/wave-coding.md) и [`wave-plan`](skills/wave-plan/SKILL.md).
 - **Поддержка своих и приватных workflow-репозиториев:** в [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) (§6) добавлена синхронизация дополнительных источников (`Custom Workflows: <private-git-url> | ref: <tag|commit|branch>`) через `git -c core.hooksPath=/dev/null clone` в `$TMPDIR` с fail-closed обработкой коллизий (`diff -u` / `overrides`); в `README.md` добавлен практический гайд «Свои workflow и приватный репозиторий».
 
 ### Changed
-- **Модульный `WORKFLOW_TEMPLATE.md`:** шаблон облегчён до универсального ядра (Rules 1–9, ролевая/модельная политика, Plan Gate, подключение `workflows/`, каталог 16 скиллов, структура с `workflows/`), а волновой режим оформлен как подключаемый через `wave-workflow` + `workflows/wave-coding.md` с сохранением обратной совместимости `v1.1.0 → v1.2.0`.
+- **Модульный `WORKFLOW_TEMPLATE.md`:** шаблон облегчён до универсального ядра (Rules 1–9, ролевая/модельная политика, Plan Gate, подключение `workflows/`, каталог 14 скиллов, структура с `workflows/`), а весь цикл волны и формат `docs/WAVE<N>_PLAN.md` консолидированы в единый источник правды — [`workflows/wave-coding.md`](workflows/wave-coding.md).
 - **Упаковка релиза (`scripts/package.sh`):** каталог `workflows/` включён в `workflow-v1.2.0.tar.gz` рядом с `skills/`.
+
+### Removed
+- Удалён отдельный скилл `wave-plan` (введённый в `v1.1.0`), чтобы не дублировать артефакты: правила Plan Gate, формат `docs/WAVE<N>_PLAN.md` и инварианты волновой разработки перенесены прямо в [`workflows/wave-coding.md`](workflows/wave-coding.md).
 
 ---
 
 ## v1.1.0 (2026-12-15)
 
 ### Added
-- **Скилл [`wave-plan`](skills/wave-plan/SKILL.md):** лаконичный скилл создания и гейтинга плана волны (`docs/WAVE<N>_PLAN.md`) до начала реализации (номер волны, контекст из `RISK_REGISTER.md`, треки, Exclusive File Locks, DA-критика через `adversarial-critic-util` и аппрув).
+- **Скилл `wave-plan`:** лаконичный скилл создания и гейтинга плана волны (`docs/WAVE<N>_PLAN.md`) до начала реализации (номер волны, контекст из `RISK_REGISTER.md`, треки, Exclusive File Locks, DA-критика через `adversarial-critic-util` и аппрув). *(Консолидирован в `workflows/wave-coding.md` в `v1.2.0`.)*
 - **Plan Gate в `WORKFLOW_TEMPLATE.md` (и упоминание в промпте `README.md`):** в `WORKFLOW_TEMPLATE.md` зафиксирован явный порог входа в волну (задача сложнее тривиальной / `>1` файла / новая фича / рефакторинг / стейтфул-баг) и запрет на правку рабочего кода до сохранения и согласования `docs/WAVE<N>_PLAN.md`; в промпт инициализации `README.md` добавлено обязательное подключение Plan Gate в `AGENTS.md`.
 - **Self-Adoption репозитория `workflow`:** добавлены [`AGENTS.md`](AGENTS.md), [`DEVLOG.md`](DEVLOG.md), [`RISK_REGISTER.md`](RISK_REGISTER.md), [`docs/WAVE1_PLAN.md`](docs/WAVE1_PLAN.md) и относительные symlinks (`.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`).
 

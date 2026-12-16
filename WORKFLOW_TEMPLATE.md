@@ -50,35 +50,17 @@
 - **Локальные правки без форка:** upstream `workflows/*.md` не редактируются напрямую — только `workflows/<local>.md` с `extends: <upstream-id>` или `overrides[]` в `AGENTS.md`; при коллизии двух источников одного уровня без различимого `precedence` запуск блокируется до решения пользователя.
 - **Встроенные примеры (4):** [`wave-coding`](workflows/wave-coding.md) (волновой цикл), [`feature-iteration`](workflows/feature-iteration.md) (резидентная итерация по фиче), [`ops-runbook`](workflows/ops-runbook.md) (ранбук с подмашиной чекпоинтов), [`dossier`](workflows/dossier.md) (резидентное досье). Авторство и миграция процессов — [`workflow-author`](skills/workflow-author/SKILL.md).
 
-**Plan Gate (сохраняется):** любая нетривиальная задача (новая фича, изменение `>1` файла, рефакторинг, стейтфул/конкурентный баг) выполняется как **Волна** с обязательным планом [`wave-plan`](skills/wave-plan/SKILL.md) (`docs/WAVE<N>_PLAN.md`) и его согласованием до перехода к правкам кода. Волновой режим вынесен в подключаемые [`wave-workflow`](skills/wave-workflow/SKILL.md) + [`wave-coding`](workflows/wave-coding.md) (преемственность Steps 1–5 для проектов на `v1.1.0`):
-
-```mermaid
-flowchart LR
-    A["1. PREFLIGHT: Baseline + Models"] --> B["2. PLAN → PLAN_GATE (wave-plan + File Locks)"]
-    B -->|"DA Critic + Аппрув"| C["3. IMPLEMENT → GATE (RED → GREEN + DST)"]
-    C --> D["4. DA_VERIFY → DA_GATE (независимый DA/LV)"]
-    D -->|"REJECT (Rule 2)"| E["FIX_PLAN → Fix"]
-    E --> D
-    D -->|"PASS (0 открытых)"| F["5. INTEGRATE → GATE → ARCHIVED (Коммит + DEVLOG + Cleanup)"]
-```
-
-1. **Preflight & Baseline:** `git status`, ветка, `HEAD`, базовые тесты/метрики; номер `W<N>` по `DEVLOG.md`/`docs/`; подтвердить или переопределить модели на волну (`wave`, напрямую или через [`grilling`](skills/grilling/SKILL.md)).
-2. **План волны (`wave-plan`) и File Locks:** `docs/WAVE<N>_PLAN.md` с треками (`W<N>-A`, `W<N>-B`, …), **Exclusive File Locks** и изолированными сборочными директориями в `$TMPDIR` (Rule 7) или `git worktree` (общие точки интеграции редактирует только координатор); значимый план — через [`adversarial-critic-util`](skills/adversarial-critic-util/SKILL.md) и аппрув пользователя (`PLAN_GATE`).
-3. **Реализация (RED → GREEN + DST):** сначала воспроизводимые тесты/оракулы, затем реализация и DST-проверка (Rule 8); `0` предупреждений компилятора/линтера. Субагенты не делают `git commit` и не трогают чужие файлы.
-4. **Независимый DA/LV:** diff и команды проверки — независимому проверяющему (Rule 6), все замечания доводятся до закрытия (Rule 2).
-5. **Интеграция и закрытие:** полный регресс → атомарный коммит → `DEVLOG.md` (Rule 4) → документация → сброс временных `wave`/`task` переопределений моделей → очистка `$TMPDIR` и `df -h` (Rule 7).
+**Plan Gate (для волнового режима):** любая нетривиальная кодовая задача (новая фича, изменение `>1` файла, рефакторинг, стейтфул/конкурентный баг) ведётся по [`workflows/wave-coding.md`](workflows/wave-coding.md) через [`workflow-run`](skills/workflow-run/SKILL.md) с обязательным планом `docs/WAVE<N>_PLAN.md` и его согласованием (`PLAN_GATE`) до правок кода. Весь цикл волны (Preflight, Plan Gate, Exclusive File Locks, RED→GREEN+DST, независимый DA/LV, интеграция и cleanup) целиком описан в [`workflows/wave-coding.md`](workflows/wave-coding.md) без дублирования.
 
 ---
 
-## 4. Каталог скиллов (Skills Catalog, 16)
+## 4. Каталог скиллов (Skills Catalog, 14)
 
 Все скиллы независимы и расположены в `skills/`:
 
 | Скилл | Когда применять | Назначение |
 |---|---|---|
 | [`research`](skills/research/SKILL.md) | Сбор контекста (простая модель) | Исследование первоисточников, API и кодовой базы с выдачей **Context Pack** в Markdown. |
-| [`wave-plan`](skills/wave-plan/SKILL.md) | Старт волны (Step 2) | Создание лаконичного `docs/WAVE<N>_PLAN.md` с треками, File Locks и Plan Gate до кода. |
-| [`wave-workflow`](skills/wave-workflow/SKILL.md) | Волновой режим (Steps 1–5) | Подключаемый волновой цикл (треки, File Locks, RED→GREEN+DST, DA/LV) в паре с `workflows/wave-coding.md`. |
 | [`workflow-run`](skills/workflow-run/SKILL.md) | Любой SM-процесс (`workflows/`) | Запуск/возобновление процесса: снимок по `state_storage`, `overrides`, fail-closed гарды. |
 | [`workflow-author`](skills/workflow-author/SKILL.md) | Авторство / миграция процесса | Создание и валидация SM-процесса (YAML + Mermaid, гарды, `state_storage`) без скриптов. |
 | [`grilling`](skills/grilling/SKILL.md) | Уточнение требований / моделей | Интерактивное интервью-дерево решений для уточнения ТЗ, дизайна или матрицы моделей. |

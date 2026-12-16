@@ -1,6 +1,6 @@
 # Wave Coding Workflow (`wave-coding`)
 
-> Канонический процесс многоагентной разработки по волнам в паре с [`wave-workflow`](../skills/wave-workflow/SKILL.md) и [`wave-plan`](../skills/wave-plan/SKILL.md). Гарды: [GUARDS.md](GUARDS.md), сущности: [ENTITIES.md](ENTITIES.md).
+> Единый источник правды для многоагентной разработки по волнам (исполняется через [`workflow-run`](../skills/workflow-run/SKILL.md)). Гарды: [GUARDS.md](GUARDS.md), сущности: [ENTITIES.md](ENTITIES.md).
 
 ```yaml
 id: wave-coding
@@ -91,8 +91,14 @@ stateDiagram-v2
 | Фаза | Роль | Скилл / Действие | Выходной гейт |
 |---|---|---|---|
 | `PREFLIGHT` | Координатор | Проверка `git status`, `HEAD`, baseline-тестов, номера волны `W<N>` и моделей | — |
-| `PLAN` | Планировщик | [`wave-plan`](../skills/wave-plan/SKILL.md) + для значимых планов предреализационный `adversarial-critic-util` | `PLAN_GATE` (`user-approval`) |
-| `IMPLEMENT` | Реализаторы | [`wave-workflow`](../skills/wave-workflow/SKILL.md): треки с Exclusive File Locks, RED→GREEN + DST | `IMPLEMENT_GATE` (`auto`) |
-| `DA_VERIFY` | DA/LV | Независимый `adversarial-verify-util` / `logic-verification` (исполнитель ≠ проверяющий) | `DA_GATE` (`critic`) |
+| `PLAN` | Планировщик | Создание `docs/WAVE<N>_PLAN.md` (см. формат ниже); для значимых планов — [`adversarial-critic-util`](../skills/adversarial-critic-util/SKILL.md) | `PLAN_GATE` (`user-approval`) |
+| `IMPLEMENT` | Реализаторы | Параллельные треки (`W<N>-A/B`) с Exclusive File Locks, RED→GREEN + DST | `IMPLEMENT_GATE` (`auto`) |
+| `DA_VERIFY` | DA/LV | Независимый [`adversarial-verify-util`](../skills/adversarial-verify-util/SKILL.md) / [`logic-verification`](../skills/logic-verification/SKILL.md) (исполнитель ≠ проверяющий) | `DA_GATE` (`critic`) |
 | `FIX_PLAN` | Планировщик исправлений | План ремедиации всех замечаний DA/LV по Rule 2 перед повторным фиксом | `hasContent` |
-| `INTEGRATE` | Координатор | Полный прогон, [`commit`](../skills/commit/SKILL.md), `DEVLOG.md`, доки, очистка `$TMPDIR` (Rule 7) | `INTEGRATE_GATE` (`auto`) |
+| `INTEGRATE` | Координатор | Полный прогон, [`commit`](../skills/commit/SKILL.md), `DEVLOG.md`, доки, сброс `wave`/`task` моделей, очистка `$TMPDIR` (Rule 7) | `INTEGRATE_GATE` (`auto`) |
+
+## Правила волны и формат `docs/WAVE<N>_PLAN.md`
+
+- **Plan Gate:** до сохранения и аппрува `docs/WAVE<N>_PLAN.md` запрещено редактировать рабочий код. Перед планом сверьте открытые записи в `RISK_REGISTER.md` и снимите неясности через [`grilling`](../skills/grilling/SKILL.md) / [`research`](../skills/research/SKILL.md).
+- **Структура `docs/WAVE<N>_PLAN.md`:** `workflow_state` (`inline-frontmatter`) + **Header** (Status, Scope, `wave`-переопределения моделей) + **Goal & Contracts** + **Tracks (`W<N>-A/B`)** (непересекающиеся Exclusive File Locks, изолированные build/temp-директории в `$TMPDIR`; общие точки интеграции — только у координатора) + **Verification & Risks** (тесты, линтеры, DST по Rule 8).
+- **Границы координатора и треков:** субагенты не делают `git commit` и не трогают чужие файлы; координатор не поллит субагентов в цикле (Rule 3) и не пропускает `PLAN_GATE` / `DA_GATE` без явного waiver в `RISK_REGISTER.md`.

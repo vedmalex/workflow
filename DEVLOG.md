@@ -30,6 +30,7 @@
   - Pre-code DA Critic по `docs/WAVE2_PLAN.md`: 4 раунда → **`PASS`** (`0` открытых замечаний).
   - Post-code DA/LV: Round 1 `FAIL` (3 замечания: неполные гарды в Mermaid, явный `T0/T1 bypass`, уточнение `Scope` по retained docs) → Round 2 `FAIL` (1 замечание: Mermaid для подмашины `runbook-checkpoint-sm`) → Round 3 **`PASS`** (`0` открытых замечаний по Rule 2; `DST: N/A (markdown/docs & packaging scripts only)`).
 - **Риски / Follow-up:** `None` (`RISK_REGISTER.md` без открытых записей).
+- **Пост-ревью упрощение (по замечанию пользователя):** удалены неиспользуемые тиры сложности задач (`T0–T5`, `tiers`, `tier`, `skip_states`, `bypass`) из `workflows/wave-coding.md`, `skills/{workflow-run,workflow-author,wave-workflow}/SKILL.md`, `WORKFLOW_TEMPLATE.md`, `README.md`, `CHANGELOG.md` — каждый процесс теперь имеет один плоский граф без скрытых веток.
 
 ---
 

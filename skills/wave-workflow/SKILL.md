@@ -14,7 +14,7 @@ Use this skill when a project opts into structured multi-agent **Wave** developm
 2. **`PLAN` → `PLAN_GATE` (Plan Gate):**
    - Create `docs/WAVE<N>_PLAN.md` via [`wave-plan`](../wave-plan/SKILL.md) with `workflow_state` in `inline-frontmatter`.
    - Decompose into tracks (`W<N>-A`, `W<N>-B`, …) with disjoint **Exclusive File Locks** and isolated build/temp dirs in `$TMPDIR` (Rule 7) or `git worktree`. Shared entrypoints stay coordinator-only.
-   - Run [`adversarial-critic-util`](../adversarial-critic-util/SKILL.md) on significant plans (`T4`/`T5`) and get explicit user approval (`gateUserApproved`) before Step 3.
+   - Run [`adversarial-critic-util`](../adversarial-critic-util/SKILL.md) on significant plans and get explicit user approval (`gateUserApproved`) before Step 3.
 3. **`IMPLEMENT` → `IMPLEMENT_GATE` (RED → GREEN + DST):**
    - Dispatch track subagents with strict file locks; offload multi-file exploration to [`research`](../research/SKILL.md) (cheap/free model) and trust its Context Pack.
    - Write reproducible tests/oracles first, then implement and run DST where applicable (Rule 8); achieve `0` compiler/linter warnings.

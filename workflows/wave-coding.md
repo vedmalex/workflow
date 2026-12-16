@@ -9,15 +9,8 @@ initial: PREFLIGHT
 resident: false
 state_storage:
   strategy: inline-frontmatter
-  path_pattern: "docs/WAVE<N>_PLAN.md"   # в T0/T1 без файла плана итог фиксируется в DEVLOG.md
+  path_pattern: "docs/WAVE<N>_PLAN.md"
   section_marker: "workflow_state"
-tiers:
-  T0: { skip_states: [PLAN, PLAN_GATE], bypass: [{ from: PREFLIGHT, to: IMPLEMENT, on: ADVANCE }], gate_modes: { DA_GATE: advisory } }
-  T1: { skip_states: [PLAN, PLAN_GATE], bypass: [{ from: PREFLIGHT, to: IMPLEMENT, on: ADVANCE }], gate_modes: { DA_GATE: strict } }
-  T2: { skip_states: [], gate_modes: { DA_GATE: strict } }
-  T3: { skip_states: [], gate_modes: { DA_GATE: strict } }
-  T4: { skip_states: [], gate_modes: { PLAN_GATE: strict, DA_GATE: strict } }
-  T5: { skip_states: [], gate_modes: { PLAN_GATE: strict, DA_GATE: strict } }
 entities:
   - ref: "ENTITIES#artifact-sm"
   - ref: "ENTITIES#ur-sm"
@@ -79,7 +72,6 @@ event_subscriptions:
 stateDiagram-v2
     [*] --> PREFLIGHT
     PREFLIGHT --> PLAN : ADVANCE
-    PREFLIGHT --> IMPLEMENT : ADVANCE (T0/T1 bypass)
     PLAN --> PLAN_GATE : SUBMIT
     PLAN_GATE --> IMPLEMENT : ADVANCE [gateWaived | gateUserApproved]
     PLAN_GATE --> PLAN : REJECT [gateCriticRejected | gateUserRejected]
@@ -99,7 +91,7 @@ stateDiagram-v2
 | Фаза | Роль | Скилл / Действие | Выходной гейт |
 |---|---|---|---|
 | `PREFLIGHT` | Координатор | Проверка `git status`, `HEAD`, baseline-тестов, номера волны `W<N>` и моделей | — |
-| `PLAN` | Планировщик | [`wave-plan`](../skills/wave-plan/SKILL.md) + для `T4/T5` предреализационный `adversarial-critic-util` | `PLAN_GATE` (`user-approval`) |
+| `PLAN` | Планировщик | [`wave-plan`](../skills/wave-plan/SKILL.md) + для значимых планов предреализационный `adversarial-critic-util` | `PLAN_GATE` (`user-approval`) |
 | `IMPLEMENT` | Реализаторы | [`wave-workflow`](../skills/wave-workflow/SKILL.md): треки с Exclusive File Locks, RED→GREEN + DST | `IMPLEMENT_GATE` (`auto`) |
 | `DA_VERIFY` | DA/LV | Независимый `adversarial-verify-util` / `logic-verification` (исполнитель ≠ проверяющий) | `DA_GATE` (`critic`) |
 | `FIX_PLAN` | Планировщик исправлений | План ремедиации всех замечаний DA/LV по Rule 2 перед повторным фиксом | `hasContent` |

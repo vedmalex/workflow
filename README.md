@@ -125,7 +125,7 @@ ln -s ../skills .codex/skills
 |---|---|
 | [`GUARDS.md`](workflows/GUARDS.md) | Централизованный реестр 17 канонических гардов: власть, что проверяет, входные данные, поведение при отказе (fail-closed). |
 | [`ENTITIES.md`](workflows/ENTITIES.md) | Переиспользуемые сущностные SM (`artifact-sm`, `ur-sm`, `plan-item-sm`, `task-sm` + `urStateToEnvelopeStatus`), подключаемые по ссылке `<file-stem>#<machine-id>`. |
-| [`wave-coding.md`](workflows/wave-coding.md) | Канонический волновой процесс (`wave-workflow`): `PREFLIGHT → PLAN → PLAN_GATE → IMPLEMENT → DA_VERIFY → FIX_PLAN → INTEGRATE → ARCHIVED`, тиры `T0`–`T5`, `inline-frontmatter`. |
+| [`wave-coding.md`](workflows/wave-coding.md) | Канонический волновой процесс (`wave-workflow`): `PREFLIGHT → PLAN → PLAN_GATE → IMPLEMENT → DA_VERIFY → FIX_PLAN → INTEGRATE → ARCHIVED`, `inline-frontmatter`. |
 | [`feature-iteration.md`](workflows/feature-iteration.md) | Резидентная (`resident: true`) быстрая итерация по фиче/UI без тяжёлого критика: `log-section` в `docs/features/<id>/iteration_log.md`. |
 | [`ops-runbook.md`](workflows/ops-runbook.md) | Пошаговый операционный ранбук с подмашиной чекпоинтов (`ops-runbook#runbook-checkpoint-sm`), каскадом `event_subscriptions` и `dedicated-file`. |
 | [`dossier.md`](workflows/dossier.md) | Резидентное стек-агностичное досье (один объект = одна долгоживущая карточка), состояние в `inline-frontmatter` файла досье. |

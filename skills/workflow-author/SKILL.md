@@ -13,7 +13,7 @@ If phases, gate authorities, `resident` lifecycle, or storage target are ambiguo
 
 Every workflow lives in one compact Markdown file (target **≤ 120 lines**) with three parts:
 1. **YAML specification block:**
-   - Primary top block uses `id: <file-stem>` (matching `<id>.md`), `version`, `resident` (`true` for never-closing dossiers/iterations), `state_storage`, optional `tiers`, `entities`, `states`, `events`, `coverage_map`, `event_subscriptions`.
+   - Primary top block uses `id: <file-stem>` (matching `<id>.md`), `version`, `initial`, `resident` (`true` for never-closing dossiers/iterations), `state_storage`, optional `entities`, `states`, `events`, `coverage_map`, `event_subscriptions`.
    - Companion sub-machines inside the same file (or in `workflows/ENTITIES.md`) live under `## <machine-id>` with their own YAML block `id: <machine-id>` matching the heading.
    - Reference shared/sub-machines strictly as `<file-stem>#<machine-id>` (e.g., `ENTITIES#artifact-sm`, `ops-runbook#runbook-checkpoint-sm`) — never copy foreign SM definitions.
 2. **Mermaid `stateDiagram-v2`:** 1-to-1 parity with YAML transitions; use `UPPER_SNAKE_CASE` state IDs (no bare hyphens).

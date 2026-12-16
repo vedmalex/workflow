@@ -10,7 +10,7 @@
 - **Декларативные рабочие процессы как машины состояний без скриптов (`workflows/`):**
   - [`workflows/GUARDS.md`](workflows/GUARDS.md) — единый реестр 17 канонических гардов (`auto`, `critic`, `user-approval`, `universal`, `structural`), strict fail-closed правила, freshness anchor (`onEnter: [resetVerdict]`) и порядок приоритета слотов.
   - [`workflows/ENTITIES.md`](workflows/ENTITIES.md) — переиспользуемая библиотека 4 сущностных SM (`artifact-sm`, `ur-sm` с проекцией `urStateToEnvelopeStatus`, `plan-item-sm`, `task-sm`), адресуемых по формату `<file-stem>#<machine-id>`.
-  - 4 эталонных процесса в релизном архиве: [`wave-coding`](workflows/wave-coding.md) (`T0..T5`, `inline-frontmatter`), [`feature-iteration`](workflows/feature-iteration.md) (`resident: true`, `log-section`), [`ops-runbook`](workflows/ops-runbook.md) (связка 2 SM, `dedicated-file`), [`dossier`](workflows/dossier.md) (не-кодовое `resident: true` досье, `inline-frontmatter`).
+  - 4 эталонных процесса в релизном архиве: [`wave-coding`](workflows/wave-coding.md) (волновой цикл, `inline-frontmatter`), [`feature-iteration`](workflows/feature-iteration.md) (`resident: true`, `log-section`), [`ops-runbook`](workflows/ops-runbook.md) (связка 2 SM, `dedicated-file`), [`dossier`](workflows/dossier.md) (не-кодовое `resident: true` досье, `inline-frontmatter`).
 - **Три новых независимых скилла (`13` → `16`):**
   - [`workflow-run`](skills/workflow-run/SKILL.md) — запуск, ведение и восстановление любого SM-процесса с чтением/записью снимка по `state_storage`, разрешением `overrides` и fail-closed проверкой гардов.
   - [`workflow-author`](skills/workflow-author/SKILL.md) — проектирование, валидация и перенос SM-процессов без скриптов (в т.ч. для приватных workflow-репозиториев).

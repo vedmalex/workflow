@@ -7,7 +7,7 @@ Use this skill whenever a task follows a declarative state-machine process in `w
 
 ## 1. Select Process & Resolve Overrides
 
-1. Pick `<id>` from user intent or `AGENTS.md`, plus `tier` if defined in `tiers`.
+1. Pick `<id>` from user intent or `AGENTS.md`.
 2. Resolve local overrides in strict precedence order (highest wins):
    `explicit user instruction (task)` → `workflows/<local>.md (extends: <id>)` → `AGENTS.md (overrides[])` → upstream `workflows/<id>.md`.
 3. **Fail-closed collision check:** if two sources at the same precedence level override the same `(target_workflow, target_kind, target_id)` without distinct numeric `precedence`, STOP and ask the user.
@@ -21,7 +21,6 @@ Use this skill whenever a task follows a declarative state-machine process in `w
    ```yaml
    workflow: <id>
    version: "<semver>"
-   tier: <tier|default>
    state: <CURRENT_STATE>
    gate_verdict: null   # { authority, verdict, by, reason?, at }
    revise_count: 0
@@ -31,7 +30,7 @@ Use this skill whenever a task follows a declarative state-machine process in `w
 ## 3. Execute Transitions (Strict Fail-Closed)
 
 1. Identify the current state's allowed outgoing transitions in `events` and look up every guard in [`workflows/GUARDS.md`](../../workflows/GUARDS.md).
-2. **Never skip a `*_GATE` state** unless explicitly skipped by `tiers.<tier>.skip_states` or an explicit `override`. Whenever `skip_states` is non-empty, the tier MUST also declare explicit `bypass: [{ from, to, on }]` edges replacing transitions into skipped states; missing `bypass` is a fail-closed **BLOCK**.
+2. **Never skip a `*_GATE` state** unless explicitly modified by a resolved `override` or waived via `gateWaived`.
 3. **Freshness anchor (`onEnter: [resetVerdict]`):** whenever entering any `*_GATE`, reset `gate_verdict: null` immediately before evaluating guards.
 4. **Evaluate transitions top-to-bottom (first-match, lazy):**
    - `auto`: every check in non-empty `checks[]` must have empirical evidence. Empty `checks[]` on `auto` is a **BLOCK**.

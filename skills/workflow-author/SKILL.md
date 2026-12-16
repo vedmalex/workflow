@@ -1,6 +1,6 @@
 ---
 name: workflow-author
-description: Design, create, migrate, validate, or extend declarative state-machine workflows in workflows/ (or private workflow repos) without scripts, using the canonical YAML schema and GUARDS.md (render Mermaid diagrams on demand).
+description: Design, create, migrate, validate, or extend declarative state-machine workflows in workflows/ (or private workflow repos) without scripts, using the canonical YAML schema and GUARDS.md (render Mermaid diagrams on demand or in separate docs).
 ---
 
 Use this skill to author a new SM workflow, migrate an existing/personal process into the script-free format, or package personal workflows into a private repository.
@@ -11,7 +11,7 @@ If phases, gate authorities, `resident` lifecycle, or storage target are ambiguo
 
 ## 2. Canonical Single-File Contract (`workflows/<id>.md`)
 
-Every workflow lives in one compact Markdown file (target **≤ 120 lines**) with two parts (single source of truth — do **not** embed duplicate Mermaid diagrams in the file; render Mermaid `stateDiagram-v2` on demand when asked to visualize a workflow):
+Every workflow lives in one compact Markdown file (target **≤ 120 lines**) with two parts (single source of truth — do **not** embed duplicate Mermaid diagrams inside `workflows/*.md`; render Mermaid `stateDiagram-v2` on demand or place it in separate documentation such as `docs/`):
 1. **YAML specification block:**
    - Primary top block uses `id: <file-stem>` (matching `<id>.md`), `version`, `initial`, `resident` (`true` for never-closing dossiers/iterations), `state_storage`, optional `entities`, `states` (use `UPPER_SNAKE_CASE` IDs, no bare hyphens), `events`, `coverage_map`, `event_subscriptions`.
    - Companion sub-machines inside the same file (or in `workflows/ENTITIES.md`) live under `## <machine-id>` with their own YAML block `id: <machine-id>` matching the heading.

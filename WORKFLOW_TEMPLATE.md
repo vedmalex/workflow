@@ -43,7 +43,7 @@
 
 ## 3. Декларативные рабочие процессы (SM) и подключаемый волновой режим
 
-> Проекты **не принуждаются** к одному жёсткому циклу: процесс описывается декларативной машиной состояний (SM) в `workflows/<id>.md` (единый источник правды: YAML + таблица фаз, **0 скриптов**; диаграмма Mermaid строится по запросу) и исполняется скиллом [`workflow-run`](skills/workflow-run/SKILL.md).
+> Проекты **не принуждаются** к одному жёсткому циклу: процесс описывается декларативной машиной состояний (SM) в `workflows/<id>.md` (единый источник правды: YAML + таблица фаз, **0 скриптов**; диаграммы Mermaid — по запросу или в отдельной документации `docs/`, не внутри `workflows/`) и исполняется скиллом [`workflow-run`](skills/workflow-run/SKILL.md).
 
 - **Реестры:** [`workflows/GUARDS.md`](workflows/GUARDS.md) — 17 канонических гардов с fail-closed семантикой (пустой `checks[]` на `auto`-гейте, отсутствующий/просроченный вердикт или `user-approval` без `by` блокируют переход); [`workflows/ENTITIES.md`](workflows/ENTITIES.md) — переиспользуемые сущностные SM (`ENTITIES#artifact-sm`, `#ur-sm`, `#plan-item-sm`, `#task-sm`), подключаемые ссылкой `<file-stem>#<machine-id>` без копирования.
 - **Хранение состояния без лишних артефактов (`state_storage`):** `inline-frontmatter` (шапка основного артефакта, ключ `workflow_state`), `log-section` (блок в журнале) или `dedicated-file` — снимок хранит `workflow`, `version`, `state`, `gate_verdict`, `revise_count`, `updated_at`.

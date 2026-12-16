@@ -41,29 +41,36 @@
 
 ---
 
-## 3. Цикл выполнения волны (Wave Lifecycle)
+## 3. Декларативные рабочие процессы (SM) и подключаемый волновой режим
 
-> **Порог входа в волну (Plan Gate):** Любая нетривиальная задача (новая фича, изменение `>1` файла, рефакторинг, стейтфул/конкурентный баг) выполняется как **Волна** с обязательным планом [`wave-plan`](skills/wave-plan/SKILL.md) (`docs/WAVE<N>_PLAN.md`). Запрещено переходить к Step 3 (правкам рабочего кода) до сохранения плана и его согласования.
+> Проекты **не принуждаются** к одному жёсткому циклу: процесс описывается декларативной машиной состояний (SM) в `workflows/<id>.md` (YAML + Mermaid `stateDiagram-v2` + таблица фаз, **0 скриптов**) и исполняется скиллом [`workflow-run`](skills/workflow-run/SKILL.md).
+
+- **Реестры:** [`workflows/GUARDS.md`](workflows/GUARDS.md) — 17 канонических гардов с fail-closed семантикой (пустой `checks[]` на `auto`-гейте, отсутствующий/просроченный вердикт или `user-approval` без `by` блокируют переход); [`workflows/ENTITIES.md`](workflows/ENTITIES.md) — переиспользуемые сущностные SM (`ENTITIES#artifact-sm`, `#ur-sm`, `#plan-item-sm`, `#task-sm`), подключаемые ссылкой `<file-stem>#<machine-id>` без копирования.
+- **Хранение состояния без лишних артефактов (`state_storage`):** `inline-frontmatter` (шапка основного артефакта, ключ `workflow_state`), `log-section` (блок в журнале) или `dedicated-file` — снимок хранит `workflow`, `version`, `tier`, `state`, `gate_verdict`, `revise_count`, `updated_at`.
+- **Локальные правки без форка:** upstream `workflows/*.md` не редактируются напрямую — только `workflows/<local>.md` с `extends: <upstream-id>` или `overrides[]` в `AGENTS.md`; при коллизии двух источников одного уровня без различимого `precedence` запуск блокируется до решения пользователя.
+- **Встроенные примеры (4):** [`wave-coding`](workflows/wave-coding.md) (волновой цикл), [`feature-iteration`](workflows/feature-iteration.md) (резидентная итерация по фиче), [`ops-runbook`](workflows/ops-runbook.md) (ранбук с подмашиной чекпоинтов), [`dossier`](workflows/dossier.md) (резидентное досье). Авторство и миграция процессов — [`workflow-author`](skills/workflow-author/SKILL.md).
+
+**Plan Gate (сохраняется):** любая нетривиальная задача (новая фича, изменение `>1` файла, рефакторинг, стейтфул/конкурентный баг) выполняется как **Волна** с обязательным планом [`wave-plan`](skills/wave-plan/SKILL.md) (`docs/WAVE<N>_PLAN.md`) и его согласованием до перехода к правкам кода. Волновой режим вынесен в подключаемые [`wave-workflow`](skills/wave-workflow/SKILL.md) + [`wave-coding`](workflows/wave-coding.md) (преемственность Steps 1–5 для проектов на `v1.1.0`):
 
 ```mermaid
 flowchart LR
-    A["1. Preflight & Baseline"] --> B["2. План (wave-plan) и File Locks"]
-    B -->|"DA Critic (если нужно) + Аппрув"| C["3. Реализация (RED → GREEN + DST)"]
-    C --> D["4. Независимый DA/LV"]
-    D -->|"Замечания (Rule 2)"| E["Fix Plan → Fix"]
+    A["1. PREFLIGHT: Baseline + Models"] --> B["2. PLAN → PLAN_GATE (wave-plan + File Locks)"]
+    B -->|"DA Critic + Аппрув"| C["3. IMPLEMENT → GATE (RED → GREEN + DST)"]
+    C --> D["4. DA_VERIFY → DA_GATE (независимый DA/LV)"]
+    D -->|"REJECT (Rule 2)"| E["FIX_PLAN → Fix"]
     E --> D
-    D -->|"PASS (0 открытых)"| F["5. Интеграция + Коммит + DEVLOG + Docs + Cleanup"]
+    D -->|"PASS (0 открытых)"| F["5. INTEGRATE → GATE → ARCHIVED (Коммит + DEVLOG + Cleanup)"]
 ```
 
-1. **Preflight & Baseline:** Проверить `git status`, ветку, `HEAD`, зафиксировать базовые тесты и метрики; определить номер волны `W<N>` по `DEVLOG.md` / `docs/`; при необходимости подтвердить или переопределить модели на текущую волну (`wave`, напрямую или через `grilling`).
-2. **План волны (`wave-plan`) и File Locks:** Сформировать `docs/WAVE<N>_PLAN.md` через [`wave-plan`](skills/wave-plan/SKILL.md): разбить волну на треки (`W<N>-A`, `W<N>-B`, …), выдать каждому субагенту эксклюзивный список файлов (**Exclusive File Locks**) и отдельную директорию сборки в системном temp (Rule 7) или `git worktree` (общие точки интеграции редактирует только координатор). Значимый план прогнать через [`adversarial-critic-util`](skills/adversarial-critic-util/SKILL.md) и получить аппрув пользователя.
-3. **Реализация (RED → GREEN + DST):** Сначала воспроизводимые тесты/оракулы, затем реализация и DST-проверка (Rule 8); `0` предупреждений компилятора/линтера. Субагенты не делают `git commit` и не трогают чужие файлы.
-4. **Независимый DA/LV:** Передать diff и команды проверки независимому проверяющему (Rule 6), довести все замечания до закрытия (Rule 2).
-5. **Интеграция и закрытие:** Полный регрессионный прогон → атомарный коммит → запись в `DEVLOG.md` (Rule 4) → обновление документации → сброс временных `wave`/`task` переопределений моделей → удаление временных директорий в системном temp и проверка диска (Rule 7).
+1. **Preflight & Baseline:** `git status`, ветка, `HEAD`, базовые тесты/метрики; номер `W<N>` по `DEVLOG.md`/`docs/`; подтвердить или переопределить модели на волну (`wave`, напрямую или через [`grilling`](skills/grilling/SKILL.md)).
+2. **План волны (`wave-plan`) и File Locks:** `docs/WAVE<N>_PLAN.md` с треками (`W<N>-A`, `W<N>-B`, …), **Exclusive File Locks** и изолированными сборочными директориями в `$TMPDIR` (Rule 7) или `git worktree` (общие точки интеграции редактирует только координатор); значимый план — через [`adversarial-critic-util`](skills/adversarial-critic-util/SKILL.md) и аппрув пользователя (`PLAN_GATE`).
+3. **Реализация (RED → GREEN + DST):** сначала воспроизводимые тесты/оракулы, затем реализация и DST-проверка (Rule 8); `0` предупреждений компилятора/линтера. Субагенты не делают `git commit` и не трогают чужие файлы.
+4. **Независимый DA/LV:** diff и команды проверки — независимому проверяющему (Rule 6), все замечания доводятся до закрытия (Rule 2).
+5. **Интеграция и закрытие:** полный регресс → атомарный коммит → `DEVLOG.md` (Rule 4) → документация → сброс временных `wave`/`task` переопределений моделей → очистка `$TMPDIR` и `df -h` (Rule 7).
 
 ---
 
-## 4. Каталог скиллов (Skills Catalog)
+## 4. Каталог скиллов (Skills Catalog, 16)
 
 Все скиллы независимы и расположены в `skills/`:
 
@@ -71,6 +78,9 @@ flowchart LR
 |---|---|---|
 | [`research`](skills/research/SKILL.md) | Сбор контекста (простая модель) | Исследование первоисточников, API и кодовой базы с выдачей **Context Pack** в Markdown. |
 | [`wave-plan`](skills/wave-plan/SKILL.md) | Старт волны (Step 2) | Создание лаконичного `docs/WAVE<N>_PLAN.md` с треками, File Locks и Plan Gate до кода. |
+| [`wave-workflow`](skills/wave-workflow/SKILL.md) | Волновой режим (Steps 1–5) | Подключаемый волновой цикл (треки, File Locks, RED→GREEN+DST, DA/LV) в паре с `workflows/wave-coding.md`. |
+| [`workflow-run`](skills/workflow-run/SKILL.md) | Любой SM-процесс (`workflows/`) | Запуск/возобновление процесса: снимок по `state_storage`, `overrides`, fail-closed гарды. |
+| [`workflow-author`](skills/workflow-author/SKILL.md) | Авторство / миграция процесса | Создание и валидация SM-процесса (YAML + Mermaid, гарды, `state_storage`) без скриптов. |
 | [`grilling`](skills/grilling/SKILL.md) | Уточнение требований / моделей | Интерактивное интервью-дерево решений для уточнения ТЗ, дизайна или матрицы моделей. |
 | [`adversarial-critic-util`](skills/adversarial-critic-util/SKILL.md) | До кода (планы, RFC, дизайн) | «Адвокат дьявола» по планам, архитектуре и документам до начала реализации. |
 | [`adversarial-verify-util`](skills/adversarial-verify-util/SKILL.md) | После кода (проверка фиксов) | Независимая фальсификация заявлений о фиксах против `HEAD`, проверка «зубастости» тестов (`PASS` / `CONCERNS` / `FAIL`). |
@@ -89,28 +99,30 @@ flowchart LR
 
 ```text
 <repo-root>/
-├── AGENTS.md              # Миссия, Workflow source, роли, repo-модели, ссылки на спецификацию
-├── WORKFLOW_TEMPLATE.md   # Этот шаблон (в корне, рядом с skills/)
+├── AGENTS.md              # Миссия, Workflow source, роли, repo-модели, overrides, ссылки на спецификацию
+├── WORKFLOW_TEMPLATE.md   # Этот шаблон (в корне, рядом с skills/ и workflows/)
 ├── DEVLOG.md              # Журнал волн: коммиты, тесты, метрики, DA/LV
 ├── RISK_REGISTER.md       # Реестр вынесенных рисков, follow-up и отложенных задач (Rule 2)
 ├── skills/                # Независимые скиллы workflow (+ кастомные скиллы проекта)
+├── workflows/             # Встроенные SM-процессы (GUARDS.md, ENTITIES.md, wave-coding, feature-iteration, ops-runbook, dossier) + кастомные процессы проекта
 ├── docs/                  # PRD/SPEC, планы волн (WAVE<N>_PLAN.md), ADR
 └── results/               # Сырые эмпирические артефакты (JSONL, бенчмарки)
 ```
 
-- [ ] **Хранить `skills/` в корне проекта рядом с `WORKFLOW_TEMPLATE.md` как единый источник истины** и подключить их через **относительные symlink** (`.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`), без дублирования файлов.
-- [ ] Настроить `AGENTS.md`: миссия, строка `Workflow: <repo-url> | version: <VERSION>` (см. Раздел 6), ссылки на `PRD`/`SPEC`, согласованная через [`grilling`](skills/grilling/SKILL.md) матрица `Роль / Скилл → Модель` уровня `repo` (Раздел 1) и приоритет локальных скиллов.
+- [ ] **Хранить `skills/` и `workflows/` в корне проекта рядом с `WORKFLOW_TEMPLATE.md` как единый источник истины** и подключить скиллы через **относительные symlink** (`.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`), без дублирования файлов.
+- [ ] Настроить `AGENTS.md`: миссия, строка `Workflow: <repo-url> | version: <VERSION>` и опционально `Custom Workflows: <private-git-url> | ref: <tag|commit|branch>` (см. Раздел 6), ссылки на `PRD`/`SPEC`, согласованная через [`grilling`](skills/grilling/SKILL.md) матрица `Роль / Скилл → Модель` уровня `repo` (Раздел 1), при необходимости секция `overrides[]` и приоритет локальных скиллов/процессов.
 - [ ] Создать `DEVLOG.md` и `RISK_REGISTER.md`, зафиксировать стартовый baseline (`HEAD`, тесты).
 - [ ] Задать Quality Gates для Step 3 (тесты, линтеры, обязательное покрытие DST по Rule 8) и целевой DST-харнесс под язык проекта.
 
 ---
 
-## 6. Обновление workflow (Self-Update Protocol)
+## 6. Обновление workflow (Self-Update Protocol) и приватные workflow-репозитории
 
 При команде пользователя **«проверь обновления workflow»** или **«обнови workflow»** (или «обнови workflow до `vX.Y.Z`») координатор выполняет протокол напрямую (отдельный скилл не требуется):
 
-1. **Источник и версия:** Прочитать из `AGENTS.md` строку `Workflow: <repo-url> | version: <current>` (если отсутствует — уточнить URL у пользователя). Проверить последнюю версию релиза (`releases/latest/download/VERSION` или `gh release view` / `git clone` в `$TMPDIR`). В режиме проверки — показать разницу версий и изменений, ничего не меняя.
-2. **Загрузка в системный temp (Rule 7):** Скачать архив `workflow-v<NEW>.tar.gz` (+ проверить `SHA256SUMS`, если доступен) или склонировать тег/ветку (`git -c core.hooksPath=/dev/null clone`) во временную папку в `$TMPDIR` (`mktemp -d "${TMPDIR:-/tmp}/workflow_update_XXXXXX"`).
-3. **Сверка и синхронизация:** Прочитать `CHANGELOG.md` и `diff -u WORKFLOW_TEMPLATE.md`. Если в локальном `WORKFLOW_TEMPLATE.md` есть проектные правки — сначала перенести их в `AGENTS.md`. Обновить `WORKFLOW_TEMPLATE.md` и upstream-скиллы в `skills/` (**не удаляя** кастомные проектные скиллы) и проверить относительные symlinks (`.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`).
-4. **Применение новых правил:** Актуализировать `AGENTS.md` (новые правила + `version: <NEW>`), `DEVLOG.md` (краткая запись об обновлении `v<OLD> → v<NEW>`) и `RISK_REGISTER.md`, не затирая проектную специфику и матрицу моделей; при неоднозначных решениях — короткий [`grilling`](skills/grilling/SKILL.md).
-5. **Очистка и отчёт:** Удалить временную папку в `$TMPDIR`, сообщить пользователю `v<OLD> → v<NEW>`, список обновлённых скиллов и применённых правил, при запросе сделать атомарный коммит (`commit`).
+1. **Источники и версии:** прочитать из `AGENTS.md` строки `Workflow: <repo-url> | version: <current>` и опциональную `Custom Workflows: <private-git-url> | ref: <tag|commit|branch>` (рекомендуется неизменяемый `tag` или SHA коммита; для ветки обязателен просмотр `diff -u` перед применением). Проверить последнюю версию релиза (`releases/latest/download/VERSION`, `gh release view` или `git clone` в `$TMPDIR`); в режиме проверки — показать разницу версий и изменений, ничего не меняя.
+2. **Загрузка в системный temp (Rule 7):** скачать `workflow-v<NEW>.tar.gz` (+ проверить `SHA256SUMS`, если доступен) или склонировать строго через `git -c core.hooksPath=/dev/null clone` в `mktemp -d "${TMPDIR:-/tmp}/workflow_update_XXXXXX"`.
+3. **Сверка и синхронизация без потерь:** прочитать `CHANGELOG.md` и `diff -u WORKFLOW_TEMPLATE.md`; синхронизировать `WORKFLOW_TEMPLATE.md`, upstream-`skills/` и upstream-`workflows/` (**не удаляя** локальные/кастомные скиллы и процессы) и проверить относительные symlinks (`.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`).
+   - **Правило коллизий (fail-closed):** если файл присутствует одновременно локально и в обновляемом источнике (или конфликтует между upstream и приватным репо) с разным содержимым — **никогда не перезаписывать молча**: показать `diff -u`, перенести проектные правки в `AGENTS.md` (`overrides`) либо заменить только после явного подтверждения пользователя.
+4. **Применение новых правил:** актуализировать `AGENTS.md` (новые правила, `version: <NEW>`, при необходимости `overrides[]`), `DEVLOG.md` (краткая запись `v<OLD> → v<NEW>`) и `RISK_REGISTER.md`, не затирая проектную специфику и матрицу моделей; при неоднозначных решениях — короткий [`grilling`](skills/grilling/SKILL.md).
+5. **Очистка и отчёт:** удалить временную папку в `$TMPDIR`, сообщить пользователю `v<OLD> → v<NEW>`, список обновлённых скиллов/процессов и применённых правил; при запросе сделать атомарный коммит (`commit`).

@@ -1,6 +1,25 @@
 # Changelog
 
-Все значимые изменения шаблона рабочего потока (`WORKFLOW_TEMPLATE.md`) и скиллов (`skills/`) фиксируются в этом файле.
+Все значимые изменения шаблона рабочего потока (`WORKFLOW_TEMPLATE.md`), декларативных процессов (`workflows/`) и скиллов (`skills/`) фиксируются в этом файле.
+
+---
+
+## v1.2.0 (2026-12-16)
+
+### Added
+- **Декларативные рабочие процессы как машины состояний без скриптов (`workflows/`):**
+  - [`workflows/GUARDS.md`](workflows/GUARDS.md) — единый реестр 17 канонических гардов (`auto`, `critic`, `user-approval`, `universal`, `structural`), strict fail-closed правила, freshness anchor (`onEnter: [resetVerdict]`) и порядок приоритета слотов.
+  - [`workflows/ENTITIES.md`](workflows/ENTITIES.md) — переиспользуемая библиотека 4 сущностных SM (`artifact-sm`, `ur-sm` с проекцией `urStateToEnvelopeStatus`, `plan-item-sm`, `task-sm`), адресуемых по формату `<file-stem>#<machine-id>`.
+  - 4 эталонных процесса в релизном архиве: [`wave-coding`](workflows/wave-coding.md) (`T0..T5`, `inline-frontmatter`), [`feature-iteration`](workflows/feature-iteration.md) (`resident: true`, `log-section`), [`ops-runbook`](workflows/ops-runbook.md) (связка 2 SM, `dedicated-file`), [`dossier`](workflows/dossier.md) (не-кодовое `resident: true` досье, `inline-frontmatter`).
+- **Три новых независимых скилла (`13` → `16`):**
+  - [`workflow-run`](skills/workflow-run/SKILL.md) — запуск, ведение и восстановление любого SM-процесса с чтением/записью снимка по `state_storage`, разрешением `overrides` и fail-closed проверкой гардов.
+  - [`workflow-author`](skills/workflow-author/SKILL.md) — проектирование, валидация и перенос SM-процессов без скриптов (в т.ч. для приватных workflow-репозиториев).
+  - [`wave-workflow`](skills/wave-workflow/SKILL.md) — подключаемый волновой режим многоагентной разработки (Steps 1–5) в паре с [`workflows/wave-coding.md`](workflows/wave-coding.md) и [`wave-plan`](skills/wave-plan/SKILL.md).
+- **Поддержка своих и приватных workflow-репозиториев:** в [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) (§6) добавлена синхронизация дополнительных источников (`Custom Workflows: <private-git-url> | ref: <tag|commit|branch>`) через `git -c core.hooksPath=/dev/null clone` в `$TMPDIR` с fail-closed обработкой коллизий (`diff -u` / `overrides`); в `README.md` добавлен практический гайд «Свои workflow и приватный репозиторий».
+
+### Changed
+- **Модульный `WORKFLOW_TEMPLATE.md`:** шаблон облегчён до универсального ядра (Rules 1–9, ролевая/модельная политика, Plan Gate, подключение `workflows/`, каталог 16 скиллов, структура с `workflows/`), а волновой режим оформлен как подключаемый через `wave-workflow` + `workflows/wave-coding.md` с сохранением обратной совместимости `v1.1.0 → v1.2.0`.
+- **Упаковка релиза (`scripts/package.sh`):** каталог `workflows/` включён в `workflow-v1.2.0.tar.gz` рядом с `skills/`.
 
 ---
 

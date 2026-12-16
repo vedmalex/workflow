@@ -1,22 +1,27 @@
 # Multi-Agent Wave Workflow & Independent Skills
 
-Переиспользуемый, стек-агностичный шаблон мультиагентной разработки ([`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md)) и набор из 13 независимых скиллов в [`skills/`](skills/), с версионированными релизами (`VERSION` + GitHub Releases), автообновлением проектов по простой команде и 3-уровневой настройкой моделей через [`grilling`](skills/grilling/SKILL.md).
+Переиспользуемый, стек-агностичный шаблон мультиагентной разработки ([`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md)), набор из **16 независимых скиллов** в [`skills/`](skills/) и **бесскриптовые декларативные рабочие процессы на машинах состояний** в [`workflows/`](workflows/) (**`v1.2.0`**). Проект **не принуждается** к одному жёсткому циклу: SM-процессы исполняются декларативно, а волновой режим разработки подключается опционально (`wave-workflow` + `workflows/wave-coding.md`) с сохранением преемственности Steps 1–5 для проектов на `v1.1.0`.
+
+Возможности репозитория: версионированные релизы (`VERSION` + GitHub Releases), автообновление проектов по простой команде (включая приватные workflow-репозитории), 3-уровневая настройка моделей через [`grilling`](skills/grilling/SKILL.md) и подключение личных/командных процессов без скриптов.
 
 ---
 
 ## Состав репозитория
 
-- [`VERSION`](VERSION) — текущая SemVer-версия релиза (например, `1.0.0`).
-- [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) — канонический стандарт рабочего потока (роли и 3-уровневая политика моделей, Rules 1–9, цикл волны, каталог скиллов, структура проекта и протокол обновления).
-- [`skills/`](skills/) — 13 независимых markdown-скиллов (`adversarial-critic-util`, `adversarial-verify-util`, `commit`, `dst-audit`, `dst-log`, `dst-sim`, `grilling`, `language-runtime-verification`, `logic-verification`, `performance-optimization-util`, `research`, `wave-plan`, `worker-safety`).
+- [`VERSION`](VERSION) — текущая SemVer-версия релиза (`1.2.0`).
+- [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) — канонический стандарт рабочего потока: роли и 3-уровневая политика моделей, Rules 1–9, Plan Gate, декларативные SM-процессы (`workflows/`) и подключаемый волновой режим, каталог 16 скиллов, структура проекта и Self-Update Protocol с правилами коллизий.
+- [`skills/`](skills/) — 16 независимых markdown-скиллов:
+  - базовые: `adversarial-critic-util`, `adversarial-verify-util`, `commit`, `dst-audit`, `dst-log`, `dst-sim`, `grilling`, `language-runtime-verification`, `logic-verification`, `performance-optimization-util`, `research`, `wave-plan`, `worker-safety`;
+  - новые в `v1.2.0`: `workflow-run`, `workflow-author`, `wave-workflow`.
+- [`workflows/`](workflows/) — бесскриптовые декларативные SM-процессы (6 файлов): реестры `GUARDS.md`, `ENTITIES.md` и 4 встроенных примера `wave-coding.md`, `feature-iteration.md`, `ops-runbook.md`, `dossier.md`.
 - [`CHANGELOG.md`](CHANGELOG.md) — журнал версий и изменений.
-- [`scripts/package.sh`](scripts/package.sh), [`scripts/release.sh`](scripts/release.sh) и [`.github/workflows/release.yml`](.github/workflows/release.yml) — упаковка и автоматическая публикация GitHub Release (`workflow-v<VERSION>.tar.gz`, `VERSION`, `SHA256SUMS`) при пуше новой версии в `main`.
+- [`scripts/package.sh`](scripts/package.sh), [`scripts/release.sh`](scripts/release.sh) и [`.github/workflows/release.yml`](.github/workflows/release.yml) — упаковка и автоматическая публикация GitHub Release (`workflow-v<VERSION>.tar.gz`, `VERSION`, `SHA256SUMS`) при пуше новой версии в `main`. В архив входят `VERSION`, `WORKFLOW_TEMPLATE.md`, `CHANGELOG.md`, `skills/` и `workflows/`.
 
 ---
 
 ## 1. Инициализация нового проекта
 
-**Суть инициализации:** агент забирает актуальный релиз workflow, раскладывает `WORKFLOW_TEMPLATE.md` и `skills/` с относительными symlinks, собирает информацию о целевом проекте и формирует `AGENTS.md`, `DEVLOG.md`, `RISK_REGISTER.md`.
+**Суть инициализации:** агент забирает актуальный релиз workflow, раскладывает `WORKFLOW_TEMPLATE.md`, `skills/` и `workflows/` с относительными symlinks, собирает информацию о целевом проекте и формирует `AGENTS.md`, `DEVLOG.md`, `RISK_REGISTER.md`.
 
 ### Вариант A: Инициализация одной командой агенту (из последнего GitHub Release)
 
@@ -24,9 +29,9 @@
 
 ```text
 Инициализируй этот проект по шаблону workflow из https://github.com/vedmalex/workflow (последний релиз):
-1. Во временной папке в $TMPDIR скачай последний релиз (workflow-v<VERSION>.tar.gz и VERSION из GitHub Releases vedmalex/workflow, либо склонируй репозиторий, если релиз недоступен), скопируй WORKFLOW_TEMPLATE.md и skills/ в корень проекта, подключи относительные symlinks (.agents/skills, .claude/skills, .codex/skills -> ../skills) и удали временную папку.
+1. Во временной папке в $TMPDIR скачай последний релиз (workflow-v<VERSION>.tar.gz и VERSION из GitHub Releases vedmalex/workflow, либо склонируй репозиторий, если релиз недоступен), скопируй WORKFLOW_TEMPLATE.md, skills/ и workflows/ в корень проекта, подключи относительные symlinks (.agents/skills, .claude/skills, .codex/skills -> ../skills) и удали временную папку.
 2. Собери всю актуальную информацию о проекте (стек, структура, спецификации/доки, команды сборки/тестов/линтеров, текущий git HEAD и baseline тестов).
-3. Сформируй AGENTS.md: зафиксируй строку `Workflow: https://github.com/vedmalex/workflow | version: <VERSION>` (с правилом: при команде «обнови workflow» выполнять Раздел 6 WORKFLOW_TEMPLATE.md), миссию, ссылки на спецификации, Quality Gates, обязательный Plan Gate через `skills/wave-plan/SKILL.md` (`docs/WAVE<N>_PLAN.md` до реализации), приоритет локальных скиллов и согласуй со мной через grilling матрицу моделей уровня репозитория (repo), предварительно опросив доступные модели среды.
+3. Сформируй AGENTS.md: зафиксируй строку `Workflow: https://github.com/vedmalex/workflow | version: <VERSION>` (с правилом: при команде «обнови workflow» выполнять Раздел 6 WORKFLOW_TEMPLATE.md), миссию, ссылки на спецификации, Quality Gates, обязательный Plan Gate через `skills/wave-plan/SKILL.md` (`docs/WAVE<N>_PLAN.md` до реализации), приоритет локальных скиллов/процессов и согласуй со мной через grilling матрицу моделей уровня репозитория (repo), предварительно опросив доступные модели среды.
 4. Создай DEVLOG.md (стартовая запись с baseline: ветка, HEAD, результаты базовых тестов) и RISK_REGISTER.md (единый реестр рисков, out-of-path замечаний и отложенных задач).
 5. Определи, нужен ли проекту специализированный DST-харнесс под целевой язык (Rule 8 и skills/dst-sim/SKILL.md), и зафиксируй план его создания или подключения.
 ```
@@ -37,6 +42,7 @@
 # В корне целевого проекта (если репозиторий workflow склонирован рядом, например ../workflow)
 cp ../workflow/WORKFLOW_TEMPLATE.md ./WORKFLOW_TEMPLATE.md
 cp -R ../workflow/skills ./skills
+cp -R ../workflow/workflows ./workflows
 
 mkdir -p .agents .claude .codex
 ln -s ../skills .agents/skills
@@ -49,8 +55,8 @@ ln -s ../skills .codex/skills
 ### Результат инициализации
 
 В корне целевого проекта появляются и согласованы между собой:
-- `WORKFLOW_TEMPLATE.md` и `skills/` (+ symlinks `.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`);
-- `AGENTS.md` — миссия, строка `Workflow: https://github.com/vedmalex/workflow | version: <VERSION>`, роли, матрица моделей уровня `repo`, Quality Gates и ссылки на спецификации;
+- `WORKFLOW_TEMPLATE.md`, `skills/` (+ symlinks `.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`) и `workflows/`;
+- `AGENTS.md` — миссия, строка `Workflow: https://github.com/vedmalex/workflow | version: <VERSION>` (и опционально `Custom Workflows: ...`), роли, матрица моделей уровня `repo`, Quality Gates и ссылки на спецификации;
 - `DEVLOG.md` — стартовый baseline;
 - `RISK_REGISTER.md` — реестр рисков и вынесенных follow-up задач.
 
@@ -78,7 +84,7 @@ ln -s ../skills .codex/skills
 
 ```text
 Обнови workflow в этом проекте из последнего релиза https://github.com/vedmalex/workflow:
-1. Во временной папке в $TMPDIR скачай последний релиз (workflow-v<VERSION>.tar.gz + VERSION), сравни WORKFLOW_TEMPLATE.md и skills/, обнови WORKFLOW_TEMPLATE.md и upstream-скиллы (сохранив кастомные скиллы проекта) и проверь относительные symlinks (.agents/skills, .claude/skills, .codex/skills -> ../skills).
+1. Во временной папке в $TMPDIR скачай последний релиз (workflow-v<VERSION>.tar.gz + VERSION), сравни WORKFLOW_TEMPLATE.md, skills/ и workflows/, обнови WORKFLOW_TEMPLATE.md и upstream-скиллы/процессы (сохранив кастомные скиллы и процессы проекта) и проверь относительные symlinks (.agents/skills, .claude/skills, .codex/skills -> ../skills).
 2. Добавь в AGENTS.md строку `Workflow: https://github.com/vedmalex/workflow | version: <VERSION>` и примени все новые правила из WORKFLOW_TEMPLATE.md и CHANGELOG.md, не затирая проектную специфику и текущую матрицу моделей.
 3. Удали временную папку в $TMPDIR, запиши обновление в DEVLOG.md и покажи отчёт о применённых правилах.
 ```
@@ -92,12 +98,103 @@ ln -s ../skills .codex/skills
 #### Вариант 5: Обновить проект, в котором вручную правили `WORKFLOW_TEMPLATE.md`
 
 ```text
-Обнови workflow по Разделу 6 WORKFLOW_TEMPLATE.md: сначала выдели локальные проектные правки из WORKFLOW_TEMPLATE.md и перенеси их в AGENTS.md, затем обнови WORKFLOW_TEMPLATE.md и скиллы из последнего релиза и примени новые правила.
+Обнови workflow по Разделу 6 WORKFLOW_TEMPLATE.md: сначала выдели локальные проектные правки из WORKFLOW_TEMPLATE.md и перенеси их в AGENTS.md, затем обнови WORKFLOW_TEMPLATE.md, скиллы и workflows из последнего релиза и примени новые правила.
+```
+
+#### Вариант 6: Обновить приватные/кастомные workflow (см. Раздел 4)
+
+```text
+Обнови приватные workflow из репозитория, указанного в `Custom Workflows:` в AGENTS.md, по Разделу 6 WORKFLOW_TEMPLATE.md (клонирование строго через `git -c core.hooksPath=/dev/null clone` в $TMPDIR): покажи `diff -u` по коллизиям, ничего не перезаписывай молча и не удаляй локальные файлы.
 ```
 
 ---
 
-## 3. Настройка выбора моделей (`repo` / `wave` / `task`)
+## 3. Декларативные workflow (SM) и три скилла
+
+В `v1.2.0` процессы описываются как **декларативные машины состояний** в `workflows/<id>.md`: YAML-спецификация + диаграмма Mermaid `stateDiagram-v2` + таблица фаз. **Ноль скриптов**, состояние хранится в `state_storage` (`inline-frontmatter`, `log-section` или `dedicated-file`) без лишних артефактов, гарды — fail-closed.
+
+**Как работают три скилла вместе:**
+
+- [`workflow-run`](skills/workflow-run/SKILL.md) — исполняет любой SM-процесс: разрешает `overrides`, загружает и атомарно обновляет снимок состояния по `state_storage`, применяет гарды из `GUARDS.md` (блокирует переход при отсутствующем/просроченном вердикте, пустом `checks[]`, отсутствии `by`/`reason`) и восстанавливается после компакции/рестарта.
+- [`workflow-author`](skills/workflow-author/SKILL.md) — создаёт, валидирует и мигрирует процессы без скриптов: схема YAML+Mermaid, разбиение гейтов на `<PHASE>`/`<PHASE>_GATE` с `onEnter: [resetVerdict]`, ссылки на `ENTITIES.md`, `overrides`/`extends` для кастомизации upstream.
+- [`wave-workflow`](skills/wave-workflow/SKILL.md) — опциональный волновой режим многоагентной разработки (Steps 1–5: Preflight, Plan Gate, треки с Exclusive File Locks и RED→GREEN+DST, независимый DA/LV, интеграция/cleanup), работающий через `workflow-run` поверх [`workflows/wave-coding.md`](workflows/wave-coding.md) и [`wave-plan`](skills/wave-plan/SKILL.md).
+
+### Файлы `workflows/` (6)
+
+| Файл | Назначение |
+|---|---|
+| [`GUARDS.md`](workflows/GUARDS.md) | Централизованный реестр 17 канонических гардов: власть, что проверяет, входные данные, поведение при отказе (fail-closed). |
+| [`ENTITIES.md`](workflows/ENTITIES.md) | Переиспользуемые сущностные SM (`artifact-sm`, `ur-sm`, `plan-item-sm`, `task-sm` + `urStateToEnvelopeStatus`), подключаемые по ссылке `<file-stem>#<machine-id>`. |
+| [`wave-coding.md`](workflows/wave-coding.md) | Канонический волновой процесс (`wave-workflow`): `PREFLIGHT → PLAN → PLAN_GATE → IMPLEMENT → DA_VERIFY → FIX_PLAN → INTEGRATE → ARCHIVED`, тиры `T0`–`T5`, `inline-frontmatter`. |
+| [`feature-iteration.md`](workflows/feature-iteration.md) | Резидентная (`resident: true`) быстрая итерация по фиче/UI без тяжёлого критика: `log-section` в `docs/features/<id>/iteration_log.md`. |
+| [`ops-runbook.md`](workflows/ops-runbook.md) | Пошаговый операционный ранбук с подмашиной чекпоинтов (`ops-runbook#runbook-checkpoint-sm`), каскадом `event_subscriptions` и `dedicated-file`. |
+| [`dossier.md`](workflows/dossier.md) | Резидентное стек-агностичное досье (один объект = одна долгоживущая карточка), состояние в `inline-frontmatter` файла досье. |
+
+### Примеры промптов
+
+**Запустить/продолжить декларативный процесс:**
+
+```text
+Запусти workflow feature-iteration для <фича> (скилл workflow-run): загрузи/создай снимок состояния по state_storage, проверь гарды и веди процесс по переходам, не пропуская *_GATE.
+```
+
+**Создать новый workflow без скриптов:**
+
+```text
+Создай новый декларативный workflow `workflows/<id>.md` через скилл workflow-author: YAML по канонической схеме + Mermaid stateDiagram-v2 + таблица фаз, используй гарды из workflows/GUARDS.md (новые сначала опиши там), state_storage без лишних артефактов и пройди fail-closed чек-лист валидации.
+```
+
+---
+
+## 4. Свои workflow и приватный репозиторий
+
+Личные и командные процессы (доменные досье, ранбуки, внутренние регламенты) не добавляются в публичный шаблон — они живут в `workflows/` проекта либо в отдельном **приватном git-репозитории**.
+
+### 4.1. Создать или мигрировать личный процесс
+
+1. Опишите процесс через [`workflow-author`](skills/workflow-author/SKILL.md): один файл `workflows/<id>.md` (YAML + Mermaid `stateDiagram-v2` + таблица фаз, **без скриптов**), целевой размер ≤ 120 строк.
+2. Задайте `state_storage` без новых артефактов, где возможно (`inline-frontmatter` в основном документе или `log-section` в существующем журнале; `dedicated-file` — только когда отдельный state-файл уместен).
+3. Используйте только гарды из [`workflows/GUARDS.md`](workflows/GUARDS.md) (новый переиспользуемый гард сначала документируется там); каждый `*_GATE` — с `onEnter: [resetVerdict]`, каждый `auto`-гейт — с непустым `checks[]`.
+4. Кастомизируя upstream-процесс, не редактируйте его напрямую: создайте `workflows/<local>.md` с `extends: <upstream-id>` или секцию `overrides[]` в `AGENTS.md`; при неоднозначной коллизии запуск блокируется (fail-closed).
+5. Пройдите чек-лист валидации `workflow-author` (достижимость состояний, наличие гардов, разрешение ссылок `<file-stem>#<machine-id>`, паритет Mermaid ↔ YAML, валидные относительные ссылки).
+
+### 4.2. Приватный workflow-репозиторий (минимальная структура)
+
+```text
+my-workflows/                  # приватный git-репозиторий (доступ по вашим правам)
+├── VERSION                    # SemVer вашего набора процессов, напр. 1.0.0
+├── workflows/                 # ваши SM-процессы (<id>.md) и, при необходимости, локальные GUARDS.md/ENTITIES.md
+│   └── my-process.md
+└── skills/                    # опционально: приватные скиллы (SKILL.md в подпапках)
+    └── my-skill/SKILL.md
+```
+
+- `WORKFLOW_TEMPLATE.md` в приватный репозиторий класть не нужно — он обновляется из публичного `workflow`.
+- Процессы приватного репо могут ссылаться на `ENTITIES#*` и гарды публичного `GUARDS.md`; при конфликте имён файлов действует правило коллизий (Раздел 4.4).
+
+### 4.3. Подключение в любом проекте
+
+Добавьте в `AGENTS.md` проекта (рядом с базовой строкой `Workflow:`):
+
+```text
+Workflow: https://github.com/vedmalex/workflow | version: 1.2.0
+Custom Workflows: git@github.com:<you>/my-workflows.git | ref: v1.0.0
+```
+
+- `ref:` — рекомендуется **неизменяемый** `tag` или SHA коммита; для ветки (`ref: main`) обязателен просмотр `diff -u` перед применением.
+- Доступ к приватному репо — только вашими существующими git-правами (SSH/токен в среде); секреты в `AGENTS.md` не записываются.
+- Процессы из приватного репо запускаются так же, через [`workflow-run`](skills/workflow-run/SKILL.md); приоритет источников: явный запрос пользователя → локальный `workflows/<local>.md` (`extends`) → `AGENTS.md` (`overrides[]`) → upstream → приватный репо (коллизии одного уровня блокируются).
+
+### 4.4. Обновление приватного репозитория (Self-Update Protocol)
+
+1. Координатор читает `Workflow:` и `Custom Workflows:` из `AGENTS.md` и клонирует приватный репозиторий **строго** через `git -c core.hooksPath=/dev/null clone` в `mktemp -d "${TMPDIR:-/tmp}/workflow_update_XXXXXX"` (Rule 7).
+2. Синхронизирует `workflows/` (и `skills/`, если есть) **без удаления** локальных/кастомных файлов и без записи временных файлов в рабочую директорию.
+3. **Коллизии (fail-closed):** если файл есть и локально, и в источнике (или между upstream и приватным репо) с разным содержимым — **никогда не перезаписывать молча**: показать `diff -u`, перенести проектные правки в `AGENTS.md` (`overrides`) либо заменить только после явного подтверждения пользователя.
+4. После применения — удалить временную папку в `$TMPDIR`, записать `v<OLD> → v<NEW>` в `DEVLOG.md`, при запросе сделать атомарный коммит (`commit`). Отдельных скриптов не требуется.
+
+---
+
+## 5. Настройка выбора моделей (`repo` / `wave` / `task`)
 
 Выбор моделей работает по 3-уровневой иерархии (высший приоритет побеждает):
 
@@ -163,10 +260,33 @@ ln -s ../skills .codex/skills
 
 ---
 
-## 4. Выпуск новой версии workflow (для мейнтейнера)
+## 6. Каталог скиллов (16)
+
+| Скилл | Когда применять | Назначение |
+|---|---|---|
+| [`research`](skills/research/SKILL.md) | Сбор контекста (простая модель) | Исследование первоисточников, API и кодовой базы с выдачей Context Pack. |
+| [`wave-plan`](skills/wave-plan/SKILL.md) | Старт волны (Step 2) | Создание `docs/WAVE<N>_PLAN.md` с треками, File Locks и Plan Gate до кода. |
+| [`wave-workflow`](skills/wave-workflow/SKILL.md) | Волновой режим (Steps 1–5) | Подключаемый волновой цикл в паре с `workflows/wave-coding.md`. |
+| [`workflow-run`](skills/workflow-run/SKILL.md) | Любой SM-процесс (`workflows/`) | Запуск/возобновление процесса: снимок по `state_storage`, `overrides`, fail-closed гарды. |
+| [`workflow-author`](skills/workflow-author/SKILL.md) | Авторство / миграция процесса | Создание и валидация SM-процесса (YAML + Mermaid, гарды, `state_storage`) без скриптов. |
+| [`grilling`](skills/grilling/SKILL.md) | Уточнение требований / моделей | Интерактивное интервью-дерево решений. |
+| [`adversarial-critic-util`](skills/adversarial-critic-util/SKILL.md) | До кода (планы, RFC, дизайн) | «Адвокат дьявола» по планам и архитектуре. |
+| [`adversarial-verify-util`](skills/adversarial-verify-util/SKILL.md) | После кода (проверка фиксов) | Независимая фальсификация заявлений о фиксах против `HEAD`. |
+| [`logic-verification`](skills/logic-verification/SKILL.md) | Глубокий аудит логики и diff | Формальная проверка контрактов, инвариантов и угроз (9 методов). |
+| [`language-runtime-verification`](skills/language-runtime-verification/SKILL.md) | Только компиляторы и рантаймы | Поведенческая проверка языков, JIT и VM через контрпримеры. |
+| [`dst-audit`](skills/dst-audit/SKILL.md) | Проектирование / аудит DST | Аудит DST-готовности (`AUDIT`) и проектирование DST-aware фич (`DESIGN`). |
+| [`dst-sim`](skills/dst-sim/SKILL.md) | Симуляция конкурентности | Спецификация и запуск DST-харнесса с воспроизведением по `DST_SEED`. |
+| [`dst-log`](skills/dst-log/SKILL.md) | Фиксация багов для DST | Сессионное логирование аномалий для переноса в `dst-sim`. |
+| [`performance-optimization-util`](skills/performance-optimization-util/SKILL.md) | Скорость, память, энергия | Профилирование и оптимизация горячих путей и фонового энергопотребления. |
+| [`worker-safety`](skills/worker-safety/SKILL.md) | Рискованные операции (Rule 5) | Границы безопасности хоста, сети, bulk-удалений и временных директорий. |
+| [`commit`](skills/commit/SKILL.md) | Завершение волны (Step 5) | Conventional commit messages и чистые атомарные коммиты. |
+
+---
+
+## 7. Выпуск новой версии workflow (для мейнтейнера)
 
 При пуше новой версии `VERSION` в `main` GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)) автоматически собирает архив через [`scripts/package.sh`](scripts/package.sh) и публикует GitHub Release `v<VERSION>` с 3 файлами:
-- `workflow-v<VERSION>.tar.gz` (`VERSION`, `WORKFLOW_TEMPLATE.md`, `CHANGELOG.md`, `skills/`);
+- `workflow-v<VERSION>.tar.gz` (`VERSION`, `WORKFLOW_TEMPLATE.md`, `CHANGELOG.md`, `skills/`, `workflows/`);
 - `VERSION`;
 - `SHA256SUMS`.
 

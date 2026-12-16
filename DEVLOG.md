@@ -13,6 +13,26 @@
 
 ---
 
+## Wave 2 — Declarative State-Machine Workflows without Scripts (`v1.2.0`, 2026-12-16)
+
+- **План волны и исследование:** [docs/WAVE2_PLAN.md](docs/WAVE2_PLAN.md), [docs/RESEARCH_WORKFLOW_PLUGINS_SM.md](docs/RESEARCH_WORKFLOW_PLUGINS_SM.md)
+- **Треки и файлы:**
+  - `W2-A`: `workflows/GUARDS.md` (17 канонических гардов, strict fail-closed), `workflows/ENTITIES.md` (`artifact-sm`, `ur-sm`, `plan-item-sm`, `task-sm`).
+  - `W2-B`: `workflows/wave-coding.md`, `workflows/feature-iteration.md`, `workflows/ops-runbook.md` (+ `runbook-checkpoint-sm`), `workflows/dossier.md` (единая YAML+Mermaid схема, 3 стратегии `state_storage`, явный `T0/T1 bypass`).
+  - `W2-C`: `skills/workflow-run/SKILL.md`, `skills/workflow-author/SKILL.md`, `skills/wave-workflow/SKILL.md` (`13` → `16` независимых скиллов).
+  - `W2-D`: `WORKFLOW_TEMPLATE.md` (модульное ядро, 128/135 строк, multi-source Self-Update с `Custom Workflows`), `README.md` (обзор `workflows/` + гайд по своим и приватным репо).
+  - `W2-E`: `scripts/package.sh` (+ `workflows` в архив), `AGENTS.md` (`Планировщик` → `gemini-4-neon`, Quality Gates, `version: 1.2.0`), `VERSION` (`1.2.0`), `CHANGELOG.md`, `DEVLOG.md`.
+- **Эмпирические проверки:**
+  - `bash -n scripts/package.sh scripts/release.sh` → `exit 0`; новых скриптов `0`.
+  - `./scripts/package.sh "$TMPDIR/workflow_w2_final"` → `workflow-v1.2.0.tar.gz` (`16` скиллов, `6` файлов в `workflows/`, `SHA256SUMS` `OK`, `0` битых относительных ссылок внутри распакованного архива, `0` лишних файлов, temp удалён по Rule 7).
+  - Относительные symlinks (`.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`), 17/17 гардов, 1-to-1 паритет YAML↔Mermaid и бюджеты компактности — все `PASS`.
+- **DA/LV (`codex` / `gpt-6-luna`, `high`):**
+  - Pre-code DA Critic по `docs/WAVE2_PLAN.md`: 4 раунда → **`PASS`** (`0` открытых замечаний).
+  - Post-code DA/LV: Round 1 `FAIL` (3 замечания: неполные гарды в Mermaid, явный `T0/T1 bypass`, уточнение `Scope` по retained docs) → Round 2 `FAIL` (1 замечание: Mermaid для подмашины `runbook-checkpoint-sm`) → Round 3 **`PASS`** (`0` открытых замечаний по Rule 2; `DST: N/A (markdown/docs & packaging scripts only)`).
+- **Риски / Follow-up:** `None` (`RISK_REGISTER.md` без открытых записей).
+
+---
+
 ## Wave 1 — `wave-plan` Skill, Plan Gate & Workflow Self-Adoption (`v1.1.0`, 2026-12-15)
 
 - **План волны:** [docs/WAVE1_PLAN.md](docs/WAVE1_PLAN.md)

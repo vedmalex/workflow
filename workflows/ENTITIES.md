@@ -40,7 +40,7 @@ states:
   ACKNOWLEDGED: {}
   IN_PROGRESS: {}
   COVERED: {}
-  SUSPENDED: {}
+  SUSPENDED: {}[]
   CANCELLED: { terminal: true }
 events:
   ACKNOWLEDGE: [{ from: CREATED, to: ACKNOWLEDGED }]

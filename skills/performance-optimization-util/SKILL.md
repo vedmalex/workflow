@@ -31,3 +31,7 @@ Choose based on access patterns, cardinality, update frequency, lifetime and mea
 2. Preserve output, ordering, error handling, lifetime and concurrency behavior. Exercise edge cases such as empty and large inputs, capacity boundaries, index reuse and overflow. Use differential or property tests against the previous behavior where useful. In Rust, keep `unsafe` out unless necessary and justified; document and test its invariants when used.
 3. Re-run correctness checks and the same baseline benchmark, including representative and adverse workloads. Report baseline and new measurements with units, environment, input and variation; distinguish microbenchmark from end-to-end impact. Inspect memory use and regressions. If a hypothesis fails, report it and revise or retain the simpler design rather than asserting success.
 4. Summarize the actual bottleneck, changes, measured speedup, tradeoffs and remaining uncertainty. If 10× is unreachable under measured constraints, explain the limiting fraction and identify the next plausible architectural lever.
+
+## Practical Speed & Memory Checklist
+
+- See [GENERAL_SPEED_CHECKLIST.md](GENERAL_SPEED_CHECKLIST.md) for a language-agnostic checklist covering honest profiling/benchmarking (avoiding Debug distortion, verifying output/exit code, measuring `MaxRSS`), the top-7 recurring hot-path bottlenecks (repeated resource opens/mmap, `getenv` scans, heap maps/lists in tight loops, per-item arenas, search allocation storms, over-hydration/`O(N)` batch buffers, lazy-cache races), and build/test speed.

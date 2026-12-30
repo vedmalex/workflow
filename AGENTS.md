@@ -1,7 +1,7 @@
 # Agent Instructions — Multi-Agent Wave Workflow (`workflow`)
 
 > **Канонический шаблон рабочего потока:** [WORKFLOW_TEMPLATE.md](WORKFLOW_TEMPLATE.md)  
-> **Workflow:** `https://github.com/vedmalex/workflow | version: 1.2.0`  
+> **Workflow:** `https://github.com/vedmalex/workflow | version: 1.3.0`  
 > **Активный процесс по умолчанию:** [`workflows/wave-coding.md`](workflows/wave-coding.md) (исполняется через [`skills/workflow-run/SKILL.md`](skills/workflow-run/SKILL.md), снимок `workflow_state` в `inline-frontmatter` файла `docs/WAVE<N>_PLAN.md`).  
 > Все агенты (координатор и субагенты) обязаны соблюдать роли, правила (Rules 1–9), Plan Gate (`workflows/wave-coding.md`) и использовать локальные скиллы проекта из `skills/` (подключённые через `.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`) и процессы из `workflows/` с приоритетом над глобальными.
 
@@ -9,7 +9,7 @@
 
 ## 1. Миссия репозитория и ключевые документы
 
-**`workflow`** — переиспользуемый, стек-агностичный стандарт декларативных рабочих процессов на базе машин состояний (`WORKFLOW_TEMPLATE.md` + `workflows/`), набор из 14 независимых скиллов (`skills/`) и инструменты упаковки версионированных релизов (`scripts/` + `.github/workflows/release.yml`).
+**`workflow`** — переиспользуемый, стек-агностичный стандарт декларативных рабочих процессов на базе машин состояний (`WORKFLOW_TEMPLATE.md` + `workflows/`), набор из 16 независимых скиллов (`skills/`) и инструменты упаковки версионированных релизов (`scripts/` + `.github/workflows/release.yml`).
 
 - **Канонический шаблон:** [WORKFLOW_TEMPLATE.md](WORKFLOW_TEMPLATE.md)
 - **Декларативные процессы и гарды:** [workflows/GUARDS.md](workflows/GUARDS.md), [workflows/ENTITIES.md](workflows/ENTITIES.md), `workflows/*.md`
@@ -44,6 +44,6 @@
    - Проверка синтаксиса shell-скриптов: `bash -n scripts/package.sh scripts/release.sh`.
    - Проверка относительных symlinks: `.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`.
    - Проверка SM-инвариантов `workflows/`: каждый `guard` описан в `workflows/GUARDS.md`, каждое состояние `*_GATE` содержит `onEnter: [resetVerdict]`, у `auto`-гейтов нет пустого `checks[]`, ссылки `<file-stem>#<machine-id>` разрешаются в секции `## <machine-id>` с совпадающим `id`, идентификаторы состояний в `UPPER_SNAKE_CASE` (без голых дефисов), все `states.*.skills` существуют.
-   - Проверка согласованности `VERSION`, `CHANGELOG.md`, `README.md` (число скиллов `14`, `6` файлов в `workflows/`), `WORKFLOW_TEMPLATE.md` (каталог скиллов и ссылки).
+   - Проверка согласованности `VERSION`, `CHANGELOG.md`, `README.md` (число скиллов `16`, `6` файлов в `workflows/`), `WORKFLOW_TEMPLATE.md` (каталог скиллов и ссылки).
    - **DST (Rule 8):** для чисто документационного/markdown-репозитория без стейтфул/конкурентного кода фиксируется `DST: N/A (markdown/docs & packaging scripts only)`.
 3. **Обновление workflow:** по команде пользователя выполнять Раздел 6 [WORKFLOW_TEMPLATE.md](WORKFLOW_TEMPLATE.md).

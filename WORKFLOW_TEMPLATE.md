@@ -64,6 +64,8 @@
 | [`research`](skills/research/SKILL.md) | Сбор контекста (простая модель) | Исследование первоисточников, API и кодовой базы с выдачей **Context Pack** в Markdown. |
 | [`workflow-run`](skills/workflow-run/SKILL.md) | Любой SM-процесс (`workflows/`) | Запуск/возобновление процесса: снимок по `state_storage`, `overrides`, fail-closed гарды. |
 | [`workflow-author`](skills/workflow-author/SKILL.md) | Авторство / миграция процесса | Создание и валидация SM-процесса (YAML, гарды, `state_storage`) без скриптов; диаграммы по запросу. |
+| [`actor-workflow-da`](skills/actor-workflow-da/SKILL.md) | Аудит SM-процессов | Ролевой DA-обход декларативных SM-процессов от лица каждого актора + кросс-верификация второй моделью (deadlocks, livelocks, противоречия гардов). |
+| [`ui-workflow-qa`](skills/ui-workflow-qa/SKILL.md) | UI QA по SM-процессам | Двухъярусное тестирование UI (Web/Flutter/Mobile/Desktop) против `workflows/` и `UI_ACTIONS.md`: детерминированный Level 1 + живой агентный Level 2. |
 | [`grilling`](skills/grilling/SKILL.md) | Уточнение требований / моделей | Интерактивное интервью-дерево решений для уточнения ТЗ, дизайна или матрицы моделей. |
 | [`adversarial-critic-util`](skills/adversarial-critic-util/SKILL.md) | До кода (планы, RFC, дизайн) | «Адвокат дьявола» по планам, архитектуре и документам до начала реализации. |
 | [`adversarial-verify-util`](skills/adversarial-verify-util/SKILL.md) | После кода (проверка фиксов) | Независимая фальсификация заявлений о фиксах против `HEAD`, проверка «зубастости» тестов (`PASS` / `CONCERNS` / `FAIL`). |

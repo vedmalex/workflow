@@ -4,6 +4,16 @@
 
 ---
 
+## v1.3.0 (2026-12-30)
+
+### Added
+- **Два новых универсальных скилла (`14` → `16`):**
+  - [`actor-workflow-da`](skills/actor-workflow-da/SKILL.md) — ролевой DA-аудит декларативных SM-процессов от лица каждого канонического актора (роли и статусы) с обязательной кросс-верификацией на второй/третьей независимой модели.
+  - [`ui-workflow-qa`](skills/ui-workflow-qa/SKILL.md) — стек-агностичное двухъярусное UI QA против `workflows/` и `UI_ACTIONS.md` (Web/Playwright, Flutter/Marionette, Mobile/agent-device, Desktop): детерминированный Level 1 (CI Gate) + живой агентный Level 2 по семантическому дереву элементов.
+- **Универсальный чек-лист оптимизации скорости и памяти:** [`skills/performance-optimization-util/GENERAL_SPEED_CHECKLIST.md`](skills/performance-optimization-util/GENERAL_SPEED_CHECKLIST.md) (честное профилирование без Debug-искажений, проверка `rc`/вывода/`MaxRSS`, топ-7 типовых узких мест и ускорение сборки/тестов), подключён в [`skills/performance-optimization-util/SKILL.md`](skills/performance-optimization-util/SKILL.md).
+
+---
+
 ## v1.2.1 (2026-12-16)
 
 ### Added

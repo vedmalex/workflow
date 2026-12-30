@@ -4,6 +4,17 @@
 
 ---
 
+## v1.3.1 (2026-12-30)
+
+### Added
+- **Механизм опциональных (on-demand) скиллов (`optional-skills/`):** специализированные скиллы хранятся вне `skills/`, не тратят системный контекст в обычных проектах и обнаруживаются агентами по таблице в [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) (on-demand чтение `optional-skills/<name>/SKILL.md`, привязка в `states.<PHASE>.skills` или symlink в `skills/`).
+- **Два опциональных ML-скилла в `optional-skills/`:**
+  - [`inference-optimisation`](optional-skills/inference-optimisation/SKILL.md) — hill-climbing скорости локальных LLM-серверов (`vLLM`, `SGLang`, `llama.cpp`, `MLX`, `TensorRT-LLM`).
+  - [`training-optimisation`](optional-skills/training-optimisation/SKILL.md) — оптимизация обучения и дообучения PyTorch (CUDA/Colab/MPS).
+- **Упаковка релиза (`scripts/package.sh`):** каталог `optional-skills/` включён в `workflow-v<VERSION>.tar.gz`.
+
+---
+
 ## v1.3.0 (2026-12-30)
 
 ### Added

@@ -1,6 +1,6 @@
 # Multi-Agent Wave Workflow & Independent Skills
 
-Переиспользуемый, стек-агностичный шаблон мультиагентной разработки ([`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md)), набор из **16 независимых скиллов** в [`skills/`](skills/) и **бесскриптовые декларативные рабочие процессы на машинах состояний** в [`workflows/`](workflows/) (**`v1.3.0`**). Проект **не принуждается** к одному жёсткому циклу: любые процессы (включая волновую разработку `workflows/wave-coding.md`) описываются как SM в `workflows/` и исполняются через `workflow-run`.
+Переиспользуемый, стек-агностичный шаблон мультиагентной разработки ([`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md)), набор из **16 базовых скиллов** в [`skills/`](skills/), **опциональных (on-demand) скиллов** в [`optional-skills/`](optional-skills/) и **бесскриптовые декларативные рабочие процессы на машинах состояний** в [`workflows/`](workflows/) (**`v1.3.1`**). Проект **не принуждается** к одному жёсткому циклу: любые процессы (включая волновую разработку `workflows/wave-coding.md`) описываются как SM в `workflows/` и исполняются через `workflow-run`.
 
 Возможности репозитория: версионированные релизы (`VERSION` + GitHub Releases), автообновление проектов по простой команде (включая приватные workflow-репозитории), 3-уровневая настройка моделей через [`grilling`](skills/grilling/SKILL.md) и подключение личных/командных процессов без скриптов.
 
@@ -8,11 +8,12 @@
 
 ## Состав репозитория
 
-- [`VERSION`](VERSION) — текущая SemVer-версия релиза (`1.3.0`).
-- [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) — канонический стандарт рабочего потока: роли и 3-уровневая политика моделей, Rules 1–9, Plan Gate, декларативные SM-процессы (`workflows/`), каталог 16 скиллов, структура проекта и Self-Update Protocol с правилами коллизий.
-- [`skills/`](skills/) — 16 независимых markdown-скиллов:
+- [`VERSION`](VERSION) — текущая SemVer-версия релиза (`1.3.1`).
+- [`WORKFLOW_TEMPLATE.md`](WORKFLOW_TEMPLATE.md) — канонический стандарт рабочего потока: роли и 3-уровневая политика моделей, Rules 1–9, Plan Gate, декларативные SM-процессы (`workflows/`), каталог 16 базовых и опциональных скиллов, структура проекта и Self-Update Protocol с правилами коллизий.
+- [`skills/`](skills/) — 16 базовых независимых markdown-скиллов:
   - базовые (12): `adversarial-critic-util`, `adversarial-verify-util`, `commit`, `dst-audit`, `dst-log`, `dst-sim`, `grilling`, `language-runtime-verification`, `logic-verification`, `performance-optimization-util`, `research`, `worker-safety`;
   - SM-процессы и UI/Workflow QA (4): `workflow-run`, `workflow-author`, `actor-workflow-da`, `ui-workflow-qa`.
+- [`optional-skills/`](optional-skills/) — опциональные (on-demand) скиллы (`inference-optimisation`, `training-optimisation`): не грузятся в системный контекст по умолчанию, но доступны агентам по каталогу в `WORKFLOW_TEMPLATE.md`, через `states.<PHASE>.skills` или через symlink в `skills/`.
 - [`workflows/`](workflows/) — бесскриптовые декларативные SM-процессы (6 файлов): реестры `GUARDS.md`, `ENTITIES.md` и 4 встроенных примера `wave-coding.md`, `feature-iteration.md`, `ops-runbook.md`, `dossier.md`.
 - [`CHANGELOG.md`](CHANGELOG.md) — журнал версий и изменений.
 - [`scripts/package.sh`](scripts/package.sh), [`scripts/release.sh`](scripts/release.sh) и [`.github/workflows/release.yml`](.github/workflows/release.yml) — упаковка и автоматическая публикация GitHub Release (`workflow-v<VERSION>.tar.gz`, `VERSION`, `SHA256SUMS`) при пуше новой версии в `main`. В архив входят `VERSION`, `WORKFLOW_TEMPLATE.md`, `CHANGELOG.md`, `skills/` и `workflows/`.

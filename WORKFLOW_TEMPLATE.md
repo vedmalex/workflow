@@ -78,6 +78,15 @@
 | [`worker-safety`](skills/worker-safety/SKILL.md) | Рискованные операции (Rule 5) | Границы безопасности хоста, сети (`127.0.0.1`), bulk-удалений и временных директорий. |
 | [`commit`](skills/commit/SKILL.md) | Завершение волны (Step 5) | Генерация conventional commit messages и выполнение чистых атомарных коммитов. |
 
+### Опциональные (on-demand) скиллы (`optional-skills/`)
+
+Хранятся в `optional-skills/` вне `skills/`, чтобы не засорять системный контекст в проектах, которым они не нужны. Агент находит их по этой таблице и использует одним из 3 способов: (1) **on-demand** — читает `optional-skills/<name>/SKILL.md` при совпадении задачи; (2) **по фазе SM** — подключает в `states.<PHASE>.skills`; (3) **постоянно в проекте** — делает symlink `ln -s ../optional-skills/<name> skills/<name>`.
+
+| Скилл | Когда применять | Назначение |
+|---|---|---|
+| [`inference-optimisation`](optional-skills/inference-optimisation/SKILL.md) | Тюнинг локального LLM-инференса | Hill-climbing скорости серверов (`vLLM`, `SGLang`, `llama.cpp`, `MLX`, `TensorRT-LLM`): потолки decode/prefill/TTFT/KV, A/B с контролями, memory watchdog. |
+| [`training-optimisation`](optional-skills/training-optimisation/SKILL.md) | Обучение / дообучение PyTorch | Ускорение training loop, снижение VRAM/CU до целевого качества, диагностика OOM/NaN/data stalls, `torch.compile`, LoRA, TTS/ASR (CUDA/Colab/MPS). |
+
 ---
 
 ## 5. Структура проекта и чек-лист адаптации
@@ -88,7 +97,8 @@
 ├── WORKFLOW_TEMPLATE.md   # Этот шаблон (в корне, рядом с skills/ и workflows/)
 ├── DEVLOG.md              # Журнал волн: коммиты, тесты, метрики, DA/LV
 ├── RISK_REGISTER.md       # Реестр вынесенных рисков, follow-up и отложенных задач (Rule 2)
-├── skills/                # Независимые скиллы workflow (+ кастомные скиллы проекта)
+├── skills/                # Базовые скиллы workflow (+ кастомные скиллы проекта)
+├── optional-skills/       # Опциональные (on-demand) скиллы; не грузятся автоматически, вызываются по каталогу или через symlink/states.*.skills
 ├── workflows/             # Встроенные SM-процессы (GUARDS.md, ENTITIES.md, wave-coding, feature-iteration, ops-runbook, dossier) + кастомные процессы проекта
 ├── docs/                  # PRD/SPEC, планы волн (WAVE<N>_PLAN.md), ADR
 └── results/               # Сырые эмпирические артефакты (JSONL, бенчмарки)
@@ -107,7 +117,7 @@
 
 1. **Источники и версии:** прочитать из `AGENTS.md` строки `Workflow: <repo-url> | version: <current>` и опциональную `Custom Workflows: <private-git-url> | ref: <tag|commit|branch>` (рекомендуется неизменяемый `tag` или SHA коммита; для ветки обязателен просмотр `diff -u` перед применением). Проверить последнюю версию релиза (`releases/latest/download/VERSION`, `gh release view` или `git clone` в `$TMPDIR`); в режиме проверки — показать разницу версий и изменений, ничего не меняя.
 2. **Загрузка в системный temp (Rule 7):** скачать `workflow-v<NEW>.tar.gz` (+ проверить `SHA256SUMS`, если доступен) или склонировать строго через `git -c core.hooksPath=/dev/null clone` в `mktemp -d "${TMPDIR:-/tmp}/workflow_update_XXXXXX"`.
-3. **Сверка и синхронизация без потерь:** прочитать `CHANGELOG.md` и `diff -u WORKFLOW_TEMPLATE.md`; синхронизировать `WORKFLOW_TEMPLATE.md`, upstream-`skills/` и upstream-`workflows/` (**не удаляя** локальные/кастомные скиллы и процессы) и проверить относительные symlinks (`.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`).
+3. **Сверка и синхронизация без потерь:** прочитать `CHANGELOG.md` и `diff -u WORKFLOW_TEMPLATE.md`; синхронизировать `WORKFLOW_TEMPLATE.md`, upstream-`skills/`, upstream-`optional-skills/` и upstream-`workflows/` (**не удаляя** локальные/кастомные скиллы и процессы) и проверить относительные symlinks (`.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`).
    - **Правило коллизий (fail-closed):** если файл присутствует одновременно локально и в обновляемом источнике (или конфликтует между upstream и приватным репо) с разным содержимым — **никогда не перезаписывать молча**: показать `diff -u`, перенести проектные правки в `AGENTS.md` (`overrides`) либо заменить только после явного подтверждения пользователя.
 4. **Применение новых правил:** актуализировать `AGENTS.md` (новые правила, `version: <NEW>`, при необходимости `overrides[]`), `DEVLOG.md` (краткая запись `v<OLD> → v<NEW>`) и `RISK_REGISTER.md`, не затирая проектную специфику и матрицу моделей; при неоднозначных решениях — короткий [`grilling`](skills/grilling/SKILL.md).
 5. **Очистка и отчёт:** удалить временную папку в `$TMPDIR`, сообщить пользователю `v<OLD> → v<NEW>`, список обновлённых скиллов/процессов и применённых правил; при запросе сделать атомарный коммит (`commit`).

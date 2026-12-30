@@ -1,7 +1,7 @@
 # Agent Instructions — Multi-Agent Wave Workflow (`workflow`)
 
 > **Канонический шаблон рабочего потока:** [WORKFLOW_TEMPLATE.md](WORKFLOW_TEMPLATE.md)  
-> **Workflow:** `https://github.com/vedmalex/workflow | version: 1.3.0`  
+> **Workflow:** `https://github.com/vedmalex/workflow | version: 1.3.1`  
 > **Активный процесс по умолчанию:** [`workflows/wave-coding.md`](workflows/wave-coding.md) (исполняется через [`skills/workflow-run/SKILL.md`](skills/workflow-run/SKILL.md), снимок `workflow_state` в `inline-frontmatter` файла `docs/WAVE<N>_PLAN.md`).  
 > Все агенты (координатор и субагенты) обязаны соблюдать роли, правила (Rules 1–9), Plan Gate (`workflows/wave-coding.md`) и использовать локальные скиллы проекта из `skills/` (подключённые через `.agents/skills`, `.claude/skills`, `.codex/skills` → `../skills`) и процессы из `workflows/` с приоритетом над глобальными.
 

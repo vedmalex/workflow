@@ -25,6 +25,7 @@ COPYFILE_DISABLE=1 tar \
   WORKFLOW_TEMPLATE.md \
   CHANGELOG.md \
   skills \
+  optional-skills \
   workflows
 
 cp VERSION "${OUT_DIR}/VERSION"
